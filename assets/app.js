@@ -22,14 +22,14 @@ const cv=$('#map');
 let relayout=()=>{};
 if(cv&&window.G){
   const G=window.G,ctx=cv.getContext('2d');
-  let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;for(const p of G){la0=Math.min(la0,p[0]);la1=Math.max(la1,p[0]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])}
-  let sel=null,vis=[],segC=[],pts=[],W=0,H=0,dpr=1,pings=[],tPrev=0,dotC='#888',accC='#f00';
+  let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;const B=window.B||[];for(const p of G.concat(B)){la0=Math.min(la0,p[0]);la1=Math.max(la1,p[0]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])}
+  let bd=[],sel=null,vis=[],segC=[],pts=[],W=0,H=0,dpr=1,pings=[],tPrev=0,dotC='#888',accC='#f00';
   const layout=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
     const cs=getComputedStyle(document.documentElement);dotC=cs.getPropertyValue('--dot').trim();segC=[dotC,1,2,3,4,5,6].map((v,i)=>i?cs.getPropertyValue('--s'+i).trim():v);accC=cs.getPropertyValue('--acc').trim();
     const kx=Math.cos(47*Math.PI/180),sx=(lo1-lo0)*0.006*kx,sy=(la1-la0)*0.004,s=Math.min(W*.94/sx,H*.94/sy),ox=(W-sx*s)/2,oy=(H-sy*s)/2;
-    pts=G.map(p=>[ox+(p[1]-lo0)*0.006*kx*s,oy+(la1-p[0])*0.004*s,p[2]|0]);filt()};
+    const P=p=>[ox+(p[1]-lo0)*0.006*kx*s,oy+(la1-p[0])*0.004*s,p[2]|0];pts=G.map(P);bd=B.map(P);filt()};
   const filt=()=>{vis=sel===null?pts:pts.filter(p=>p[2]===sel)};;
-  const dots=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const r=Math.max(1,W/520),r2=r*1.4;let c=-1;for(const p of vis){if(p[2]!==c){c=p[2];ctx.fillStyle=segC[c];ctx.globalAlpha=c?.9:sel===null?.65:.9}const q=c||sel!==null?r2:r;ctx.fillRect(p[0]-q/2,p[1]-q/2,q,q)}ctx.globalAlpha=1};
+  const dots=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(bd.length){ctx.beginPath();bd.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=dotC;ctx.globalAlpha=.06;ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=dotC;ctx.lineWidth=1.2;ctx.lineJoin='round';ctx.stroke();ctx.globalAlpha=1}const r=Math.max(1,W/520),r2=r*1.4;let c=-1;for(const p of vis){if(p[2]!==c){c=p[2];ctx.fillStyle=segC[c];ctx.globalAlpha=c?.9:sel===null?.65:.9}const q=c||sel!==null?r2:r;ctx.fillRect(p[0]-q/2,p[1]-q/2,q,q)}ctx.globalAlpha=1};
   const staticPings=()=>{ctx.fillStyle=accC;for(let i=0;i<40;i++){if(!vis.length)return;const p=vis[(i*137)%vis.length];ctx.beginPath();ctx.arc(p[0],p[1],3,0,7);ctx.fill()}};
   const frame=t=>{if(!W){requestAnimationFrame(frame);return}dots();
     if(t-tPrev>140&&vis.length){tPrev=t;pings.push([vis[(Math.random()*vis.length)|0],t])}
