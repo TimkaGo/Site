@@ -171,6 +171,8 @@ nav .links a[aria-current=page]{color:var(--acc);opacity:1}
 :root[data-v="2"] .dir .more{color:light-dark(#0b4a3f,#c8f560)}
 :root[data-v="2"] .dir li::before{background:light-dark(#0b4a3f,#c8f560)}
 :root[data-v="2"] .btn.pri{background:var(--sup);border-color:var(--sup);color:#0b4a3f}
+:root[data-v="2"] .logo .mk{background:var(--sup);color:#0b4a3f}
+:root[data-v="2"] nav .links a[aria-current=page],:root[data-v="2"] nav .links a:hover{color:var(--sup)}
 :root[data-v="2"] .btn.pri:hover{box-shadow:0 8px 20px color-mix(in srgb,var(--sup) 45%,transparent)}
 .ctab h2{margin:0}.ctab p{margin:8px 0 0;opacity:.9}
 .ctab .btn{background:#fff;color:#0f1b2d;border-color:#fff}
