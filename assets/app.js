@@ -23,12 +23,12 @@ let relayout=()=>{};
 if(cv&&window.G){
   const G=window.G,ctx=cv.getContext('2d');
   let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;for(const p of G){la0=Math.min(la0,p[0]);la1=Math.max(la1,p[0]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])}
-  let pts=[],W=0,H=0,dpr=1,pings=[],tPrev=0,dotC='#888',accC='#f00';
+  let segC=[],pts=[],W=0,H=0,dpr=1,pings=[],tPrev=0,dotC='#888',accC='#f00';
   const layout=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
-    const cs=getComputedStyle(document.documentElement);dotC=cs.getPropertyValue('--dot').trim();accC=cs.getPropertyValue('--acc').trim();
+    const cs=getComputedStyle(document.documentElement);dotC=cs.getPropertyValue('--dot').trim();segC=[dotC,1,2,3,4,5].map((v,i)=>i?cs.getPropertyValue('--s'+i).trim():v);accC=cs.getPropertyValue('--acc').trim();
     const kx=Math.cos(47*Math.PI/180),sx=(lo1-lo0)*0.006*kx,sy=(la1-la0)*0.004,s=Math.min(W*.94/sx,H*.94/sy),ox=(W-sx*s)/2,oy=(H-sy*s)/2;
-    pts=G.map(p=>[ox+(p[1]-lo0)*0.006*kx*s,oy+(la1-p[0])*0.004*s])};
-  const dots=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=dotC;ctx.globalAlpha=.6;const r=Math.max(1,W/520);for(const p of pts)ctx.fillRect(p[0]-r/2,p[1]-r/2,r,r);ctx.globalAlpha=1};
+    pts=G.map(p=>[ox+(p[1]-lo0)*0.006*kx*s,oy+(la1-p[0])*0.004*s,p[2]|0])};
+  const dots=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const r=Math.max(1,W/520),r2=r*1.4;let c=-1;for(const p of pts){if(p[2]!==c){c=p[2];ctx.fillStyle=segC[c];ctx.globalAlpha=c?.9:.65}const q=c?r2:r;ctx.fillRect(p[0]-q/2,p[1]-q/2,q,q)}ctx.globalAlpha=1};
   const staticPings=()=>{ctx.fillStyle=accC;for(let i=0;i<40;i++){const p=pts[(i*137)%pts.length];ctx.beginPath();ctx.arc(p[0],p[1],3,0,7);ctx.fill()}};
   const frame=t=>{if(!W){requestAnimationFrame(frame);return}dots();
     if(t-tPrev>140&&pts.length){tPrev=t;pings.push([pts[(Math.random()*pts.length)|0],t])}
