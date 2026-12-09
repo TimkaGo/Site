@@ -38,7 +38,7 @@ if(cv&&window.G){
     ctx.globalAlpha=1;requestAnimationFrame(frame)};
   relayout=()=>{layout();dots();if(still)staticPings()};
   const bs=document.querySelectorAll('.segf button'),ls=document.querySelectorAll('.leg li');
-  const pick=k=>{sel=k==='all'?null:+k;pings=[];filt();bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===k));ls.forEach(l=>l.classList.toggle('off',sel!==null&&+l.dataset.seg!==sel));dots();if(still)staticPings()};
+  const pick=k=>{sel=k==='all'?null:+k;pings=[];filt();bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===(sel===null?'all':String(sel))));ls.forEach(l=>l.classList.toggle('off',sel!==null&&+l.dataset.seg!==sel));dots();if(still)staticPings()};
   bs.forEach(b=>b.addEventListener('click',()=>pick(b.getAttribute('aria-pressed')==='true'&&b.dataset.seg!=='all'?'all':b.dataset.seg)));
   ls.forEach(l=>{l.style.cursor='pointer';l.addEventListener('click',()=>pick(+l.dataset.seg===sel?'all':l.dataset.seg))});
   const ro=new ResizeObserver(relayout);ro.observe(cv);
