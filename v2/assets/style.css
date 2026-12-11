@@ -193,6 +193,11 @@ nav .links a[aria-current=page]{color:var(--acc);opacity:1}
 @media(max-width:700px){.dirs,.cols,.teamt{grid-template-columns:minmax(0,1fr)}.ctab,.phead{grid-template-columns:minmax(0,1fr)}.bigic{display:none}}
 
 .pick{display:none!important}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;gap:12px;margin-top:24px}
+.gal figure{margin:0;border-radius:16px;overflow:hidden;background:var(--soft)}.gal figure.w{grid-column:span 2}.gal figure.t{grid-row:span 2}
+.gal img,.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{margin:18px 0 0;border-radius:16px;overflow:hidden}.ph figcaption{font-size:13px;color:var(--mute);padding-top:6px}
+@media(max-width:760px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}.gal figure.w{grid-column:span 2}}
 .fig .maplab{max-width:17.5em;bottom:2%}.maplab .mt{display:block;font:600 15px Onest,sans-serif;color:var(--on)}.mhint{font-size:12.5px;margin:4px 0 10px;line-height:1.4;color:color-mix(in srgb,var(--on) 72%,transparent)}
 .segv{flex-wrap:wrap;gap:5px}.segv button{padding:5px 11px;font-size:13px;background:color-mix(in srgb,var(--deep) 70%,transparent)}
 @media(max-width:980px){.segv{flex-direction:row;flex-wrap:wrap}.fig{display:flex;flex-direction:column}.fig .maplab{max-width:none;order:-1;margin:0 0 8px}}
