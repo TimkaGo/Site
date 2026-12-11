@@ -17,7 +17,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=1796935274">
+<link rel="stylesheet" href="assets/style.css?v=1797000587">
 </head>
 <body>
 <nav><div class="wrap">
@@ -33,20 +33,15 @@
     <h1 class="rise">Независимая диагностика FMCG-бизнеса. От рынка до финансового результата</h1>
     <p class="lead rise d2">Анализируем рынок, коммерческую эффективность и операционные процессы производителей, импортёров и дистрибьюторов. Выявляем отклонения, оцениваем потенциальные потери и предлагаем решения на основе фактических данных.</p>
     <div class="cta rise d3"><a class="btn pri" href="kontakty.html">Обсудить проект</a><a class="btn ghost" href="uslugi.html">Наши услуги</a></div>
-    <div class="areas rise d4"><span>Market &amp; Distribution</span><span>Commercial Performance</span><span>Retail Execution &amp; Store Check</span><span>Field Force Audit</span><span>Mystery Shopping</span><span>Operational Efficiency</span><span>Business &amp; Financial Analytics</span></div>
+    <div class="areas rise d4"><a href="market.html">Market &amp; Distribution</a><a href="retail.html">Commercial Performance</a><a href="retail.html#store-check">Retail Execution &amp; Store Check</a><a href="field-force.html">Field Force Audit</a><a href="field-force.html#mystery-shopping">Mystery Shopping</a><a href="operations.html">Operational Efficiency</a><a href="finance.html">Business &amp; Financial Analytics</a></div>
   </div>
-  <div class="fig"><div class="chips segf segm" role="group" aria-label="Сегменты на карте"><button type="button" data-seg="all" aria-pressed="true">Все</button><button type="button" data-seg="0" aria-pressed="false"><i style="background:var(--dot)"></i>TT</button><button type="button" data-seg="1" aria-pressed="false"><i style="background:var(--s1)"></i>MT</button><button type="button" data-seg="2" aria-pressed="false"><i style="background:var(--s2)"></i>HoReCa</button><button type="button" data-seg="4" aria-pressed="false"><i style="background:var(--s4)"></i>Аптеки</button><button type="button" data-seg="3" aria-pressed="false"><i style="background:var(--s3)"></i>АЗС</button><button type="button" data-seg="5" aria-pressed="false"><i style="background:var(--s5)"></i>Спец.</button><button type="button" data-seg="6" aria-pressed="false"><i style="background:var(--s6)"></i>Опт</button></div><canvas id="map" role="img" aria-label="Точечная карта Молдовы из нашей базы торговых точек"></canvas><div class="maplab">Наша база на карте по сегментам<ul class="leg"><li data-seg="0"><i style="background:var(--dot)"></i>TT, традиционная розница</li><li data-seg="1"><i style="background:var(--s1)"></i>MT, сети</li><li data-seg="2"><i style="background:var(--s2)"></i>HoReCa</li><li data-seg="4"><i style="background:var(--s4)"></i>Pharma, аптеки</li><li data-seg="3"><i style="background:var(--s3)"></i>Gas stations, АЗС</li><li data-seg="5"><i style="background:var(--s5)"></i>Special stores, специализированные магазины</li><li data-seg="6"><i style="background:var(--s6)"></i>Опт</li></ul></div></div>
+  <div class="fig"><canvas id="map" role="img" aria-label="Точечная карта Молдовы из нашей базы торговых точек"></canvas><div class="maplab"><b class="mt">Наша база на карте по сегментам</b><p class="mhint">Нажмите на сегмент, и на карте останутся только его точки. TT: традиционная розница, MT: сети. «Все» снова показывает всю базу.</p><div class="chips segf segv" role="group" aria-label="Сегменты на карте"><button type="button" data-seg="all" title="Все сегменты" aria-label="Все сегменты" aria-pressed="true">Все</button><button type="button" data-seg="0" title="Traditional Trade, традиционная розница" aria-label="Traditional Trade, традиционная розница" aria-pressed="false"><i style="background:var(--dot)"></i>TT</button><button type="button" data-seg="1" title="Modern Trade, сети" aria-label="Modern Trade, сети" aria-pressed="false"><i style="background:var(--s1)"></i>MT</button><button type="button" data-seg="2" title="On-trade: кафе, бары, рестораны" aria-label="On-trade: кафе, бары, рестораны" aria-pressed="false"><i style="background:var(--s2)"></i>HoReCa</button><button type="button" data-seg="4" title="Pharma, аптеки" aria-label="Pharma, аптеки" aria-pressed="false"><i style="background:var(--s4)"></i>Аптеки</button><button type="button" data-seg="3" title="Gas stations, АЗС" aria-label="Gas stations, АЗС" aria-pressed="false"><i style="background:var(--s3)"></i>АЗС</button><button type="button" data-seg="5" title="Special stores: алко, мясо, хлеб, табак, химия и др." aria-label="Special stores: алко, мясо, хлеб, табак, химия и др." aria-pressed="false"><i style="background:var(--s5)"></i>Спец. магазины</button><button type="button" data-seg="6" title="Оптовые склады" aria-label="Оптовые склады" aria-pressed="false"><i style="background:var(--s6)"></i>Опт</button></div></div></div>
 </div></div></header>
-<section class="band soft"><div class="wrap">
+<section class="band soft" id="clients"><div class="wrap">
   <div class="eyebrow">Кому мы помогаем</div>
   <h2>Одна методология, разные задачи</h2>
   <p class="lead">Объединяем управленческий опыт, собственную цифровую систему полевого аудита и экспертную аналитику, чтобы дать руководителю объективную картину бизнеса.</p>
-  <div class="who4">
-    <div><h3>Производителям</h3><p class="t">Контроль бренда на рынке</p><ul><li>Представленность и дистрибуция</li><li>Цены и промоактивность</li><li>Исполнение стандартов и договорённостей</li></ul></div>
-    <div><h3>Импортёрам</h3><p class="t">Оценка рынка и возможностей</p><ul><li>Каналы продаж и конкуренты</li><li>Потенциал территории</li><li>Выбор и оценка дистрибьютора</li></ul></div>
-    <div><h3>Дистрибьюторам</h3><p class="t">Покрытие и эффективность</p><ul><li>Активная и потенциальная база</li><li>Работа торговой команды и маршруты</li><li>Склад и логистика</li></ul></div>
-    <div><h3>Собственникам и инвесторам</h3><p class="t">Независимый взгляд на бизнес</p><ul><li>Прибыльность и управленческая отчётность</li><li>Коммерческие и операционные риски</li><li>Потенциал роста</li></ul></div>
-  </div>
+  <div class="who4"><a class="wcard" href="proizvoditelyam.html"><h3>Производителям</h3><p class="t">Контроль бренда на рынке</p><ul><li>Представленность и дистрибуция</li><li>Цены и промоактивность</li><li>Исполнение стандартов и договорённостей</li></ul><span class="more">Подробнее →</span></a><a class="wcard" href="importeram.html"><h3>Импортёрам</h3><p class="t">Оценка рынка и возможностей</p><ul><li>Каналы продаж и конкуренты</li><li>Потенциал территории</li><li>Выбор и оценка дистрибьютора</li></ul><span class="more">Подробнее →</span></a><a class="wcard" href="distributoram.html"><h3>Дистрибьюторам</h3><p class="t">Покрытие и эффективность</p><ul><li>Активная и потенциальная база</li><li>Работа торговой команды и маршруты</li><li>Склад и логистика</li></ul><span class="more">Подробнее →</span></a><a class="wcard" href="sobstvennikam.html"><h3>Собственникам и инвесторам</h3><p class="t">Независимый взгляд на бизнес</p><ul><li>Прибыльность и управленческая отчётность</li><li>Коммерческие и операционные риски</li><li>Потенциал роста</li></ul><span class="more">Подробнее →</span></a></div>
 </div></section>
 <section class="band dark"><div class="wrap">
   <div class="eyebrow">Digital Audit</div>
@@ -88,7 +83,7 @@
 <section class="band"><div class="wrap"><div class="ctab"><div><h2>Обсудим вашу задачу</h2><p>Короткий разговор о бизнесе на языке цифр. После него вы поймёте, какой аудит нужен и что он покажет.</p></div><a class="btn" href="kontakty.html">Обсудить проект</a></div></div></section>
 </main>
 <footer class="band"><div class="wrap"><span>Expert Audit &amp; Consulting · Independent FMCG Audit &amp; Business Analytics</span><span><a href="uslugi.html">Услуги</a> · <a href="digital-audit.html">Digital Audit</a> · <a href="metodologia.html">Методология</a> · <a href="analitika.html">Аналитика</a> · <a href="o-kompanii.html">О компании</a> · <a href="kontakty.html">Контакты</a></span><span>Кишинёв, Молдова</span></div></footer>
-<script src="assets/grid.js?v=1796935274"></script>
-<script src="assets/app.js?v=1796935274"></script>
+<script src="assets/grid.js?v=1797000587"></script>
+<script src="assets/app.js?v=1797000587"></script>
 </body>
 </html>
