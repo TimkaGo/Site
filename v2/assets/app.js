@@ -1,3 +1,4 @@
+const LG=document.documentElement.lang,T=(r,e,o)=>LG=='en'?e:LG=='ro'?o:r;
 {
 const NAMES=[['Expert Audit & Consulting','EA'],['ClearMarket','CM'],['FieldPoint Audit','FP'],['Insight Audit & Consulting','IA'],['Vector Consulting','VC'],['Shelf & Field','SF']];
 const PAL=[['1','Сапфир и коралл','#0f2a5c','#ff6a4d'],['2','Изумруд и лайм','#0b4a3f','#c8f560'],['3','Графит и мандарин','#17171a','#ff7a1a'],['4','Белый и синий','#ffffff','#1f4fd6'],['5','Белый и золотой','#ffffff','#a87a1f'],['6','Белый и оранжевый','#ffffff','#e8590c']];
@@ -7,11 +8,11 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 
 // sample report bars
 const bars=$('#bars');
-if(bars){const B=[['Ваш бренд',18,1],['Конкурент А',31],['Конкурент Б',24],['Конкурент В',14],['Прочие',13]];
+if(bars){const B=[[T('Ваш бренд','Your brand','Brandul dvs.'),18,1],[T('Конкурент А','Competitor A','Concurent A'),31],[T('Конкурент Б','Competitor B','Concurent B'),24],[T('Конкурент В','Competitor C','Concurent C'),14],[T('Прочие','Others','Alții'),13]];
   bars.innerHTML=B.map(b=>`<div class="${b[2]?'us':''}"><span>${b[0]}</span><i><em data-w="${b[1]/31*100}"></em></i><span>${b[1]}%</span></div>`).join('')}
 const raci=$('#raci');
 if(raci){const R=[['R','A','C','I'],['I','R','A','C'],['A','C','I','R']];
-  raci.innerHTML=`<rect x="60" y="20" width="170" height="22" rx="6" fill="currentColor" opacity=".1"/>`+['Дир','Прод','Скл','Фин'].map((t,i)=>`<text x="${68+i*44}" y="36" font-size="12" font-family="Inter" fill="currentColor">${t}</text>`).join('')+R.map((row,j)=>`<rect x="14" y="${62+j*30}" width="38" height="8" rx="4" fill="currentColor" opacity=".2"/>`+row.map((c,i)=>`<text x="${72+i*44}" y="${72+j*30}" font-size="14" font-family="Onest" font-weight="800" fill="${c==='R'?'var(--acc)':'currentColor'}">${c}</text>`).join('')).join('')}
+  raci.innerHTML=`<rect x="60" y="20" width="170" height="22" rx="6" fill="currentColor" opacity=".1"/>`+T(['Дир','Прод','Скл','Фин'],['Dir','Sales','Whs','Fin'],['Dir','Vânz','Dep','Fin']).map((t,i)=>`<text x="${68+i*44}" y="36" font-size="12" font-family="Inter" fill="currentColor">${t}</text>`).join('')+R.map((row,j)=>`<rect x="14" y="${62+j*30}" width="38" height="8" rx="4" fill="currentColor" opacity=".2"/>`+row.map((c,i)=>`<text x="${72+i*44}" y="${72+j*30}" font-size="14" font-family="Onest" font-weight="800" fill="${c==='R'?'var(--acc)':'currentColor'}">${c}</text>`).join('')).join('')}
 const route=$('#route');
 const fill=()=>bars&&bars.querySelectorAll('em').forEach(e=>e.style.width=e.dataset.w+'%');
 const targets=[bars,route].filter(Boolean);
@@ -48,7 +49,7 @@ if(cv&&window.G){
 // form
 const f=$('#f'),ok=$('#ok');
 if(f)f.addEventListener('submit',e=>{e.preventDefault();ok.style.display='block';const nm=f.fn.value.trim(),ct=f.ft.value.trim();
-  ok.textContent=(!nm||!ct)?'Укажите имя и телефон или e-mail, чтобы мы могли ответить.':'Спасибо, '+nm+'. Это предварительная версия сайта: заявка пока не отправляется. Отправку на почту подключим перед запуском.'});
+  ok.textContent=(!nm||!ct)?T('Укажите имя и телефон или e-mail, чтобы мы могли ответить.','Please enter your name and a phone number or e-mail so we can reply.','Indicați numele și telefonul sau e-mailul, ca să vă putem răspunde.'):T('Спасибо, '+nm+'. Это предварительная версия сайта: заявка пока не отправляется. Отправку на почту подключим перед запуском.','Thank you, '+nm+'. This is a preview version of the site: enquiries are not sent yet. E-mail delivery will be connected before launch.','Vă mulțumim, '+nm+'. Aceasta este o versiune preliminară a site-ului: solicitarea încă nu se trimite. Trimiterea pe e-mail o vom conecta înainte de lansare.')});
 
 // picker (names + palettes, remembered across pages)
 const pn=$('#pn'),pv=$('#pv');
