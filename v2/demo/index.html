@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field audit demo</title>
+<meta name="claude:search" content="Демо мобильного приложения полевого аудита торговых точек на русском, английском и румынском. Агент видит список и карту точек, строит маршрут по ближайшим, отмечает статус, фото, юрлицо и категорию точки. Похоже на приложение мерчендайзера или store check.">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: рабочий инструмент агента: крупно, коротко, одной рукой
+   IDEA: маршрутный лист с картой, как путёвка с пробитыми точками
+   PICTURE: сам список и карта с пронумерованным маршрутом
+   COLOUR and TYPE: изумруд #0b4a3f, лайм #c8f560, мята #d9f2e8 (как на сайте); Onest
+   LAYOUT: одна колонка до 560px, липкая шапка, нижняя кнопка действия */
+:root{--bg:#f6faf8;--card:#fff;--ink:#0b2e27;--mute:#4f6b63;--line:#d8e8e1;--acc:#0b4a3f;--acci:#c8f560;--sea:#d9f2e8;--bad:#c62828;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 96px}
+h1{font-size:30px;line-height:1.08;font-weight:800;margin:24px 0 6px;text-wrap:balance}
+h2{font-size:21px;line-height:1.15;margin:0 0 4px;font-weight:800}
+h3{font-size:16px;margin:0}
+.m{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+textarea{min-height:76px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px;cursor:pointer;text-decoration:none}
+.btn.acc{background:var(--acc);color:var(--acci)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.sm{width:auto;min-height:44px;padding:0 14px;font-size:15px}
+.top{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.row{display:flex;gap:8px;align-items:center}.sp{flex:1}
+.bar{height:10px;background:var(--sea);border-radius:6px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0}.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--acci);border-color:var(--acc)}
+.lang{display:flex;gap:4px}.lang button{min-height:36px;min-width:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.route{display:flex;gap:8px;margin-top:8px}.route select{width:auto;min-height:44px}
+.pt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
+.dot{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--mute);margin-top:2px}.dot.d{background:var(--acc);border-color:var(--acc)}
+.num{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acci);color:var(--acc);font-size:12px;font-weight:800;margin-right:4px}
+.pt b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.pt>div>span{font-size:14px;color:var(--mute)}
+.km{font-size:14px;font-weight:600;white-space:nowrap;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tg{font-size:12px;font-style:normal;padding:1px 7px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
+.tg.cl{background:var(--acc);color:var(--acci);border-color:var(--acc)}.tg.us{border-style:dashed}.tg.bad{border-color:var(--bad);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:10px 0 0}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.links{display:flex;gap:8px;margin-top:12px}.links a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink)}
+.links a.go{background:var(--acc);border-color:var(--acc);color:var(--acci)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.yn{grid-template-columns:repeat(3,1fr)}
+.chips button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;padding:6px;font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--acci)}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph label{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;text-align:center;font-size:14px;padding:6px;background-size:cover;background-position:center}
+.ph label.has{border-style:solid;border-color:var(--acc);color:#fff;text-shadow:0 1px 3px #000}
+.ph input{position:absolute;opacity:0;width:1px;height:1px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}.bad{color:var(--bad);font-weight:600}
+.ck{display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0 0}.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--bad);margin-top:8px}
+.demo{background:var(--sea);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.foot .in{max-width:528px;margin:0 auto;display:flex;gap:10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:700;max-width:90vw}
+#map{height:min(62vh,520px);border-radius:12px;border:1px solid var(--line);margin-top:10px;background:var(--sea)}
+.leaflet-div-icon.rn{background:var(--acc);color:var(--acci);border:2px solid #fff;border-radius:12px;font:800 12px Onest,sans-serif;display:grid;place-items:center}
+.leaflet-div-icon.me{background:#2a7fff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #2a7fff44}
+.leaflet-popup-content{font:14px/1.4 Onest,sans-serif}
+.hide{display:none!important}.empty{padding:36px 0;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Field audit</h1><p class="m">…</p></div>
+<div class="toast hide" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ===== Тексты: [ru, en, ro] ===== */
+const TX={
+ app:['Полевой срез','Field check','Verificare în teren'],
+ lead:['Проверка торговых точек вашей территории: статус, фото, юрлицо и маршрут.','Check the outlets in your territory: status, photos, legal entity and route.','Verificarea punctelor de vânzare din teritoriul dvs.: stare, poze, persoană juridică și traseu.'],
+ demo:['Демо: точки условные, данные никуда не отправляются. Введите любой код и PIN.','Demo: sample outlets, nothing is sent anywhere. Enter any code and PIN.','Demo: puncte de probă, datele nu se trimit nicăieri. Introduceți orice cod și PIN.'],
+ code:['Код агента','Agent code','Codul agentului'],pin:['PIN','PIN','PIN'],login:['Войти','Sign in','Intră'],loading:['Загружаю точки…','Loading outlets…','Se încarcă punctele…'],
+ agent:['Демо-агент','Demo agent','Agent demo'],checked:['Проверено','Checked','Verificate'],of:['из','of','din'],newc:['новых','new','noi'],out:['Выйти','Sign out','Ieșire'],
+ search:['Поиск: название, улица','Search: name, street','Căutare: denumire, stradă'],
+ t_todo:['Не проверены','To check','De verificat'],t_map:['Карта','Map','Hartă'],t_done:['Проверены','Checked','Verificate'],t_all:['Все','All','Toate'],
+ near:['ближайших','nearest','cele mai apropiate'],build:['Построить маршрут','Build route','Construiește traseul'],gm:['Открыть в Google Maps','Open in Google Maps','Deschide în Google Maps'],
+ fromme:['от вас','from you','de la dvs.'],simul:['Демо: вы далеко от точек, считаем, что вы в центре Бельц.','Demo: you are far from the outlets, so we assume you are in central Bălți.','Demo: sunteți departe de puncte, considerăm că sunteți în centrul orașului Bălți.'],
+ nogps:['GPS не дал координаты, считаем от центра Бельц.','No GPS position, counting from central Bălți.','GPS indisponibil, calculăm din centrul orașului Bălți.'],
+ routeHint:['Порядок: каждая следующая точка ближайшая к предыдущей.','Order: each next outlet is the closest to the previous one.','Ordinea: fiecare punct următor este cel mai apropiat de cel anterior.'],
+ allDone:['Все точки проверены. Спасибо!','All outlets checked. Thank you!','Toate punctele sunt verificate. Mulțumim!'],none:['Ничего не найдено','Nothing found','Nimic găsit'],
+ add:['+ Новая точка, которой нет в списке','+ New outlet not on the list','+ Punct nou, care nu e în listă'],back:['← К списку','← Back to list','← Înapoi la listă'],
+ type:['Тип точки','Outlet type','Tip punct'],client:['клиент','client','client'],ours:['наш','ours','al nostru'],catc:['Категория клиента','Client category','Categoria clientului'],nodata:['нет данных','no data','fără date'],
+ ourcls:['Наш класс','Our class','Clasa noastră'],bypot:['по потенциалу','by potential','după potențial'],ent:['Юр. лицо','Legal entity','Persoană juridică'],noent:['нет в базе','not in base','lipsește în bază'],
+ onmap:['На карте','On map','Pe hartă'],routeTo:['Маршрут сюда','Route here','Traseu aici'],
+ what:['Что на месте?','What is there?','Ce este pe loc?'],
+ s_work:['Работает','Open','Funcționează'],s_closed:['Закрыта навсегда','Closed for good','Închis definitiv'],s_temp:['Временно закрыта','Temporarily closed','Închis temporar'],s_notfound:['Не нашёл по адресу','Not found at address','Nu l-am găsit la adresă'],s_moved:['Другой бизнес на месте','Other business there','Altă afacere pe loc'],
+ nowThere:['Что сейчас на месте?','What is there now?','Ce este acum pe loc?'],pick:['— выберите —','— choose —','— alegeți —'],ourSeg:['Наши сегменты','Our segments','Segmentele noastre'],notOur:['Не наш сегмент','Not our segment','Nu e segmentul nostru'],
+ signName:['Название на вывеске','Name on the sign','Denumirea de pe firmă'],idno:['Фискальный код (IDNO)','Fiscal code (IDNO)','Cod fiscal (IDNO)'],d13:['13 цифр','13 digits','13 cifre'],
+ where:['С таблички с реквизитами у входа, с чека или из лицензии на стене.','From the company plate at the entrance, a receipt or the licence on the wall.','De pe plăcuța cu rechizite de la intrare, de pe bon sau din licența de pe perete.'],
+ unknown:['Не удалось узнать юрлицо','Could not find out the legal entity','Nu am putut afla persoana juridică'],
+ chk:['Проверка точки','Outlet check','Verificarea punctului'],chkNoEnt:['Юрлица нет в базе: уточните.','No legal entity in the base: please find out.','Persoana juridică lipsește în bază: precizați.'],chkCat:['Проверьте категорию и реквизиты.','Check the category and company details.','Verificați categoria și rechizitele.'],
+ catOk:['Категория верна?','Is the category right?','Categoria este corectă?'],yes:['Да','Yes','Da'],no:['Нет','No','Nu'],dk:['Не знаю','Not sure','Nu știu'],
+ photo:['Фото','Photos','Poze'],facade:['Фасад с вывеской','Front with sign','Fațada cu firma'],must:['в рабочей версии обязательно','required in the live version','obligatoriu în versiunea de lucru'],shelf:['Полка / витрина','Shelf / display','Raft / vitrină'],ifopen:['если работает','if open','dacă funcționează'],
+ fmt:['Формат точки','Outlet format','Formatul punctului'],fmtConf:['подтверждён, меняйте при ошибке','confirmed, change if wrong','confirmat, schimbați dacă e greșit'],fmtGuess:['проверьте, это предположение','please check, this is a guess','verificați, este o presupunere'],
+ pot:['Потенциал точки → наш класс','Outlet potential → our class','Potențialul punctului → clasa noastră'],area:['Площадь зала','Sales floor','Suprafața sălii'],cash:['Касс','Checkouts','Case'],place:['Место','Location','Amplasare'],
+ a1:['до 30 м²','up to 30 m²','până la 30 m²'],a2:['30–100 м²','30–100 m²','30–100 m²'],a3:['100+ м²','100+ m²','100+ m²'],
+ p1:['Жилой квартал','Residential','Cartier locativ'],p2:['Центр / рынок','Centre / market','Centru / piață'],p3:['Трасса / окраина','Road / outskirts','Traseu / periferie'],
+ alc:['Продаёт алкоголь?','Sells alcohol?','Vinde alcool?'],isClient:['Клиент вашей компании?','Your company’s client?','Client al companiei dvs.?'],
+ comment:['Комментарий','Comment','Comentariu'],cmHint:['Например: вход со двора','For example: entrance from the yard','De exemplu: intrarea din curte'],save:['Сохранить отметку','Save check','Salvează'],
+ newTitle:['Новая точка','New outlet','Punct nou'],newLead:['Магазин, кафе или бар, которого нет в списке.','A shop, café or bar that is not on the list.','Un magazin, cafenea sau bar care nu e în listă.'],addr:['Адрес (улица, дом)','Address (street, number)','Adresa (strada, nr.)'],
+ e_status:['Отметьте, что на месте.','Mark what is there.','Marcați ce este pe loc.'],e_photo:['Нужно фото фасада.','A front photo is required.','Este nevoie de poza fațadei.'],e_name:['Укажите название точки.','Enter the outlet name.','Indicați denumirea.'],
+ e_biz:['Выберите, что сейчас на месте.','Choose what is there now.','Alegeți ce este acum pe loc.'],e_ent:['Укажите юрлицо и IDNO из 13 цифр или отметьте «Не удалось узнать».','Enter the legal entity and a 13-digit IDNO, or tick “Could not find out”.','Indicați persoana juridică și IDNO din 13 cifre sau bifați „Nu am putut afla”.'],
+ e_cat:['Ответьте, верна ли категория.','Answer whether the category is right.','Răspundeți dacă categoria e corectă.'],e_fmt:['Выберите правильный формат.','Choose the right format.','Alegeți formatul corect.'],
+ saved:['Сохранено','Saved','Salvat'],gpsOk:['Координаты есть, точность','GPS fixed, accuracy','Coordonate primite, precizie'],toPt:['до точки','to outlet','până la punct'],gpsWait:['Определяю координаты…','Getting location…','Se determină locația…'],gpsNo:['GPS недоступен: в рабочей версии координаты обязательны','GPS unavailable: in the live version a position is required','GPS indisponibil: în versiunea de lucru coordonatele sunt obligatorii'],
+ reset:['Сбросить демо','Reset demo','Resetează demo'],m:['м','m','m'],km:['км','km','km'],
+ f_shop:['Магазин у дома','Convenience store','Magazin de proximitate'],f_super:['Супермаркет','Supermarket','Supermarket'],f_alco:['Алкомаркет','Liquor store','Magazin de băuturi'],f_meat:['Мясной с продуктовым отделом','Butcher with grocery','Măcelărie cu alimentară'],f_kiosk:['Киоск','Kiosk','Chioșc'],f_bar:['Бар','Bar','Bar'],f_cafe:['Кафе','Café','Cafenea'],f_rest:['Ресторан','Restaurant','Restaurant'],f_fast:['Фаст-фуд','Fast food','Fast-food'],f_fuel:['АЗС','Fuel station','Benzinărie'],f_pharm:['Аптека','Pharmacy','Farmacie'],f_chem:['Бытовая химия и косметика','Household & cosmetics','Chimie și cosmetice'],f_whs:['Оптовый склад','Wholesale','Depozit angro'],
+ c_tt:['Традиционная розница','Traditional trade','Comerț tradițional'],c_mini:['Минимаркет','Minimarket','Minimarket'],c_pav:['Павильон','Pavilion','Pavilion'],
+ o_cl:['Одежда, обувь, непрод.','Clothing, shoes, non-food','Haine, încălțăminte, nealimentar'],o_sv:['Услуги: салон, ремонт','Services: salon, repairs','Servicii: salon, reparații'],o_of:['Офис, банк, обменник','Office, bank, exchange','Oficiu, bancă, schimb valutar'],o_em:['Пустует, ремонт','Empty, renovation','Gol, renovare'],o_ho:['Жильё','Housing','Locuință']
+};
+const LANGS=['ru','en','ro'];
+let L=(()=>{const h=location.hash.slice(1);if(LANGS.includes(h))return h;try{const s=localStorage.getItem('fd_lang');if(LANGS.includes(s))return s}catch(e){}const d=document.documentElement.lang;return LANGS.includes(d)?d:'ru'})();
+const t=k=>(TX[k]||[k])[LANGS.indexOf(L)]||TX[k]?.[0]||k;
+const FMTS=['shop','super','alco','meat','kiosk','bar','cafe','rest','fast','fuel','pharm','chem','whs'];
+const OTH=['cl','sv','of','em','ho'];
+const STAT=['work','closed','temp','notfound','moved'];
+
+/* ===== Условные демо-точки (названия и юрлица вымышлены) ===== */
+const PTS=[
+ ['D-001','Alimentara «Viorica»','str. Alexandr Pușkin, 29','shop',47.757071,27.920744,'tt','A','Demo Viorica SRL','Подтверждено'],
+ ['D-002','Market «Nord»','str. Alexei Șciusev, 1','super',47.754958,27.932236,'mini','A','',''],
+ ['D-003','Magazin «La Bunica»','str. Anton Cehov, 80','shop',47.764073,27.892142,'','B','Demo Bunica II',''],
+ ['D-004','Bar «Prietenii»','str. Igor Șcelkov, 16','bar',47.73545,27.89469,'','','',''],
+ ['D-005','Cafenea «Aroma»','str. Aurel Vlaicu, 3','cafe',47.783058,27.929026,'','C','Demo Aroma SRL','Подтверждено'],
+ ['D-006','Magazin «Dorina»','str. Bolgarscaia, 27','shop',47.785679,27.896615,'pav','B','',''],
+ ['D-007','Chioșc «Presa»','str. Boris Glavan, 10','kiosk',47.756583,27.891817,'','','',''],
+ ['D-008','Alimente «Ion»','str. Bulgară, 72','shop',47.784541,27.900766,'tt','C','Demo Ion II','Подтверждено'],
+ ['D-009','Market «24»','str. Bulgară, 28','shop',47.782664,27.903143,'','B','',''],
+ ['D-010','Mezeluri «Gust»','str. Bulgară, 158','meat',47.789546,27.896211,'','','Demo Gust SRL',''],
+ ['D-011','Magazin «Centru»','str. Calea Ieșilor, 14','super',47.760005,27.928842,'mini','A','',''],
+ ['D-012','Alcomarket «Vin»','str. Calea Ieșilor, 47','alco',47.7579,27.888134,'','B','Demo Vin SRL','Подтверждено']
+].map(a=>({id:a[0],name:a[1],addr:a[2],loc:'Bălți',fmt:a[3],lat:a[4],lon:a[5],cfmt:a[6],cabc:a[7],ocls:'ABCB'[a[0].slice(-1)%4],ent:a[8],conf:a[9]}));
+const CENTER={lat:47.7618,lon:27.9290};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('fd_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('fd_'+k,JSON.stringify(v))}catch(e){}}};
+const app=$('#app');
+let S={agent:LS.get('agent',null),done:LS.get('done',{}),extra:LS.get('extra',[]),tab:'todo',q:'',rn:LS.get('rn',5),here:null,sim:false};
+const pts=()=>PTS.concat(S.extra);
+function toast(x){const el=$('#toast');el.textContent=x;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),2400)}
+function dist(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fd=m=>m==null?'':m<1000?Math.round(m)+' '+t('m'):(m/1000).toFixed(1)+' '+t('km');
+const fmtName=k=>TX['f_'+k]?t('f_'+k):(k||'—');
+const typeOf=p=>p.cfmt?{n:t('c_'+p.cfmt),src:'client'}:{n:fmtName(p.fmt),src:'ours'};
+const gmDir=(dst,way)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dst)+(way&&way.length?'&waypoints='+encodeURIComponent(way.join('|')):'');
+const gmPt=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat+','+p.lon);
+
+/* ----- местоположение: реальное, а если далеко или нет GPS — центр Бельц ----- */
+let gw=null;
+function gps(cb){
+ const fall=()=>{S.here={...CENTER,acc:null};S.sim=true;cb&&cb()};
+ if(!navigator.geolocation){fall();return}
+ try{navigator.geolocation.getCurrentPosition(p=>{const h={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
+   if(dist(h.lat,h.lon,CENTER.lat,CENTER.lon)>30000){S.here={...CENTER,acc:null};S.sim='far'}else{S.here=h;S.sim=false}cb&&cb()},fall,{enableHighAccuracy:true,timeout:8000,maximumAge:30000})}catch(e){fall()}
+}
+function order(list,n){let rest=list.slice(),cur=S.here||CENTER,out=[];while(rest.length&&out.length<n){let bi=0,bd=1e18;rest.forEach((p,i)=>{const d=dist(cur.lat,cur.lon,p.lat,p.lon);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];out.push(cur)}return out}
+
+function langBar(){return `<div class="lang" role="group" aria-label="Language">${LANGS.map(x=>`<button data-l="${x}" aria-pressed="${x===L}">${x.toUpperCase()}</button>`).join('')}</div>`}
+function bindLang(re){for(const b of document.querySelectorAll('[data-l]'))b.onclick=()=>{L=b.dataset.l;document.documentElement.lang=L;try{localStorage.setItem('fd_lang',L)}catch(e){}re()}}
+
+/* ===== Вход ===== */
+function vLogin(){
+ document.title=t('app');
+ app.innerHTML=`<div class="row" style="margin-top:16px"><span class="sp"></span>${langBar()}</div><h1>${t('app')}</h1><p class="m">${t('lead')}</p><div class="demo">${t('demo')}</div>
+ <form id="f"><label for="code">${t('code')}</label><input id="code" autocomplete="username" required value="DEMO"><label for="pin">${t('pin')}</label><input id="pin" type="password" inputmode="numeric" required value="1234">
+ <p style="margin-top:20px"><button class="btn acc" id="go">${t('login')}</button></p></form>`;
+ bindLang(vLogin);
+ $('#f').onsubmit=e=>{e.preventDefault();$('#go').textContent=t('loading');S.agent={code:$('#code').value.trim().toUpperCase()};LS.set('agent',S.agent);setTimeout(vList,300)};
+}
+
+/* ===== Список и карта ===== */
+let map=null;
+function vList(){
+ window.scrollTo(0,0);if(map){map.remove();map=null}
+ const all=pts(),n=all.length,d=all.filter(p=>S.done[p.id]).length,nw=S.extra.length;
+ app.innerHTML=`<div class="top"><div class="row"><div class="sp"><h2>${t('agent')} · ${esc(S.agent.code)}</h2><div class="m">${t('checked')} ${d} ${t('of')} ${n} · ${t('newc')} ${nw}</div></div>${langBar()}</div>
+ <div class="bar"><i style="width:${n?Math.round(d/n*100):0}%"></i></div>
+ <div class="route"><select id="rn" aria-label="${t('near')}">${[5,10].map(x=>`<option value="${x}" ${S.rn===x?'selected':''}>${x} ${t('near')}</option>`).join('')}</select><a class="btn sm acc sp" id="rt" target="_blank" rel="noopener">${t('gm')}</a></div>
+ <div class="m" id="rinfo" style="margin-top:4px"></div>
+ <input id="q" type="search" placeholder="${t('search')}" value="${esc(S.q)}" style="margin-top:8px">
+ <div class="tabs" role="group">${[['todo','t_todo'],['map','t_map'],['done','t_done'],['all','t_all']].map(([k,x])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${t(x)}</button>`).join('')}</div></div>
+ <div id="list"></div>
+ <p style="margin-top:18px"><button class="btn ghost sm" id="reset">${t('reset')}</button> <button class="btn ghost sm" id="out" style="display:inline-flex">${t('out')}</button></p>
+ <div class="foot"><div class="in"><button class="btn acc" id="add">${t('add')}</button></div></div>`;
+ bindLang(vList);
+ $('#add').onclick=()=>vVisit(null);
+ $('#out').onclick=()=>{S.agent=null;LS.set('agent',null);vLogin()};
+ $('#reset').onclick=()=>{S.done={};S.extra=[];LS.set('done',{});LS.set('extra',[]);vList()};
+ $('#rn').onchange=e=>{S.rn=+e.target.value;LS.set('rn',S.rn);draw()};
+ $('#q').oninput=e=>{S.q=e.target.value;draw()};
+ for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{S.tab=b.dataset.t;for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-pressed',x===b);draw()};
+ if(!S.here)gps(()=>{if($('#list'))draw()});
+ draw();
+}
+function draw(){
+ const all=pts(),todo=all.filter(p=>!S.done[p.id]&&p.lat),rt=order(todo,S.rn),rank={};rt.forEach((p,i)=>rank[p.id]=i+1);
+ const a=$('#rt');if(rt.length){const c=rt.map(p=>p.lat+','+p.lon);a.href=gmDir(c[c.length-1],c.slice(0,-1));a.classList.remove('hide')}else a.classList.add('hide');
+ $('#rinfo').textContent=(S.sim==='far'?t('simul'):S.sim?t('nogps'):'')+' '+t('routeHint');
+ const q=S.q.trim().toLowerCase(),h=S.here;
+ let Ls=all.map(p=>({...p,dd:h&&p.lat?dist(h.lat,h.lon,p.lat,p.lon):null}));
+ if(q)Ls=Ls.filter(p=>(p.name+' '+p.addr).toLowerCase().includes(q));
+ if(S.tab==='map'){drawMap(Ls,rt,rank);return}
+ if(map){map.remove();map=null}
+ if(S.tab==='todo')Ls=Ls.filter(p=>!S.done[p.id]);if(S.tab==='done')Ls=Ls.filter(p=>S.done[p.id]);
+ Ls.sort((x,y)=>(rank[x.id]||99)-(rank[y.id]||99)||(x.dd??1e9)-(y.dd??1e9));
+ $('#list').innerHTML=Ls.length?Ls.map(p=>{const v=S.done[p.id],ty=typeOf(p);return `<button class="pt" data-id="${esc(p.id)}"><i class="dot ${v?'d':''}"></i><div><b>${rank[p.id]?`<span class="num">${rank[p.id]}</span>`:''}${esc(p.name)}</b><span>${esc(p.addr)}, ${esc(p.loc)}</span>
+  <span class="tags"><i class="tg ${ty.src==='client'?'cl':'us'}">${esc(ty.n)} · ${t(ty.src==='client'?'client':'ours')}</i>${p.cabc?`<i class="tg cl">${esc(p.cabc)} · ${t('client')}</i>`:''}${p.ocls?`<i class="tg us">${esc(p.ocls)} · ${t('ours')}</i>`:''}${p.ent?'':`<i class="tg bad">${t('ent')}: ${t('noent')}</i>`}</span>
+  ${v?`<span style="display:block;color:var(--acc);font-weight:600">${esc(t('s_'+v.st))}</span>`:''}</div><div class="km">${fd(p.dd)}</div></button>`}).join(''):`<p class="empty">${S.tab==='todo'&&all.length?t('allDone'):t('none')}</p>`;
+ for(const b of document.querySelectorAll('.pt'))b.onclick=()=>vVisit(pts().find(p=>p.id===b.dataset.id));
+}
+function drawMap(Ls,rt,rank){
+ if(!window.L){$('#list').innerHTML='<p class="empty">Map library not loaded</p>';return}
+ if(!$('#map')){$('#list').innerHTML='<div id="map"></div>';map=null}
+ if(!map){map=window.L.map('map',{zoomControl:true});window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)}
+ else map.eachLayer(l=>{if(!(l instanceof window.L.TileLayer))map.removeLayer(l)});
+ const Lf=window.L,b=[];
+ for(const p of Ls){if(!p.lat)continue;const done=S.done[p.id];b.push([p.lat,p.lon]);
+  const mk=rank[p.id]?Lf.marker([p.lat,p.lon],{icon:Lf.divIcon({className:'rn',html:String(rank[p.id]),iconSize:[24,24]})}):Lf.circleMarker([p.lat,p.lon],{radius:8,weight:2,color:'#fff',fillColor:done?'#0b4a3f':'#8aa79e',fillOpacity:1});
+  const pop=document.createElement('div');pop.innerHTML=`<b>${esc(p.name)}</b><br>${esc(p.addr)}<br>${esc(typeOf(p).n)}<br><a href="${gmDir(p.lat+','+p.lon)}" target="_blank" rel="noopener">${t('routeTo')}</a> · <a href="#" data-open="${esc(p.id)}">${t('what')}</a>`;
+  pop.querySelector('[data-open]').onclick=e=>{e.preventDefault();vVisit(p)};mk.bindPopup(pop).addTo(map)}
+ const h=S.here||CENTER;Lf.marker([h.lat,h.lon],{icon:Lf.divIcon({className:'me',iconSize:[16,16]})}).addTo(map);b.push([h.lat,h.lon]);
+ if(rt.length)Lf.polyline([[h.lat,h.lon],...rt.map(p=>[p.lat,p.lon])],{color:'#0b4a3f',weight:4,opacity:.8,dashArray:'8 6'}).addTo(map);
+ setTimeout(()=>{map.invalidateSize();if(b.length)map.fitBounds(b,{padding:[30,30]})},50);
+}
+
+/* ===== Визит ===== */
+function vVisit(p){
+ window.scrollTo(0,0);if(map){map.remove();map=null}
+ const V={st:p?'':'work',photos:{}};
+ const need=p&&(!p.ent||p.conf!=='Подтверждено');
+ const ch=(k,items,cls)=>`<div class="chips ${cls||''}" data-k="${k}">${items.map(([v,x])=>`<button type="button" data-v="${v}" aria-pressed="false">${x}</button>`).join('')}</div>`;
+ const yn=k=>ch(k,[['y',t('yes')],['n',t('no')],['u',t('dk')]],'yn');
+ const entFields=(pre,ent)=>`<label for="${pre}e">${t('ent')}</label><input id="${pre}e" value="${esc(ent||'')}"><label for="${pre}i">${t('idno')}</label><input id="${pre}i" inputmode="numeric" maxlength="13" placeholder="${t('d13')}"><div class="hint">${t('where')}</div><label class="ck"><input type="checkbox" id="${pre}u"> ${t('unknown')}</label>`;
+ const ty=p&&typeOf(p);
+ app.innerHTML=`<div class="top"><div class="row"><button class="btn ghost sm" id="back">${t('back')}</button><span class="sp"></span>${langBar()}</div></div>
+ ${p?`<div class="card"><h2>${esc(p.name)}</h2><div>${esc(p.addr)}, ${esc(p.loc)}</div>
+  <dl class="kv"><dt>${t('type')}</dt><dd>${esc(ty.n)} <span class="m">(${t(ty.src==='client'?'client':'ours')})</span>${p.cfmt?`<br><span class="m">${t('ours')}: ${esc(fmtName(p.fmt))}</span>`:''}</dd>
+  <dt>${t('catc')}</dt><dd>${p.cabc?esc(p.cabc):`<span class="m">${t('nodata')}</span>`}</dd><dt>${t('ourcls')}</dt><dd>${esc(p.ocls||'—')} <span class="m">${t('bypot')}</span></dd>
+  <dt>${t('ent')}</dt><dd>${p.ent?esc(p.ent):`<span class="bad">${t('noent')}</span>`}</dd></dl>
+  <div class="links"><a href="${gmPt(p)}" target="_blank" rel="noopener">${t('onmap')}</a><a class="go" href="${gmDir(p.lat+','+p.lon)}" target="_blank" rel="noopener">${t('routeTo')}</a></div></div>`
+ :`<h1>${t('newTitle')}</h1><p class="m">${t('newLead')}</p><label for="nm">${t('signName')}</label><input id="nm"><label for="ad">${t('addr')}</label><input id="ad">`}
+ <p class="m" id="gpsl">${t('gpsWait')}</p>
+ ${p?`<label>${t('what')}</label>${ch('st',STAT.map(s=>[s,t('s_'+s)]))}
+  <div id="other" class="card hide"><h3>${t('nowThere')}</h3><select id="ob" style="margin-top:8px"><option value="">${t('pick')}</option><optgroup label="${t('ourSeg')}">${FMTS.map(f=>`<option value="f:${f}">${esc(fmtName(f))}</option>`).join('')}</optgroup><optgroup label="${t('notOur')}">${OTH.map(o=>`<option value="o:${o}">${esc(t('o_'+o))}</option>`).join('')}</optgroup></select>
+  <div id="obOur" class="hide"><label for="on">${t('signName')}</label><input id="on">${entFields('o','')}</div></div>`:''}
+ <label>${t('photo')}</label><div class="ph"><label>${t('facade')}<br><small>${t('must')}</small><input type="file" accept="image/*" capture="environment" data-ph="facade"></label><label>${t('shelf')}<br><small>${t('ifopen')}</small><input type="file" accept="image/*" capture="environment" data-ph="shelf"></label></div>
+ <div id="more" class="${p?'hide':''}">
+  ${need?`<div class="card"><h3>${t('chk')}</h3><div class="hint">${p.ent?t('chkCat'):t('chkNoEnt')}</div><label>${t('catOk')} «${esc(ty.n)}»</label>${ch('cat',[['y',t('yes')],['n',t('no')]])}${entFields('l',p.ent)}</div>`:''}
+  <label for="fm">${t('fmt')} <span class="m">(${p&&p.conf==='Подтверждено'?t('fmtConf'):t('fmtGuess')})</span></label><select id="fm"><option value="">${t('pick')}</option>${FMTS.map(f=>`<option value="${f}" ${p&&p.fmt===f?'selected':''}>${esc(fmtName(f))}</option>`).join('')}</select>
+  <label>${t('pot')} <b id="cls">—</b></label><div class="m">${t('area')}</div>${ch('ar',[[0,t('a1')],[1,t('a2')],[2,t('a3')]],'yn')}<div class="m" style="margin-top:8px">${t('cash')}</div>${ch('ca',[[0,'1'],[1,'2'],[2,'3+']],'yn')}<div class="m" style="margin-top:8px">${t('place')}</div>${ch('pl',[[1,t('p1')],[2,t('p2')],[0,t('p3')]],'yn')}
+  <label>${t('alc')}</label>${yn('alc')}<label>${t('isClient')}</label>${yn('cli')}</div>
+ <label for="cm">${t('comment')}</label><textarea id="cm" placeholder="${t('cmHint')}"></textarea>
+ <p class="note hide" id="err"></p>
+ <div class="foot"><div class="in"><button class="btn acc" id="save">${t('save')}</button></div></div>`;
+ bindLang(()=>vVisit(p));
+ $('#back').onclick=vList;
+ const gl=$('#gpsl');gps(()=>{gl.textContent=S.sim?t('gpsNo'):`${t('gpsOk')} ${S.here.acc} ${t('m')}`+(p?` · ${t('toPt')} ${fd(dist(S.here.lat,S.here.lon,p.lat,p.lon))}`:'')});
+ for(const g of document.querySelectorAll('.chips'))for(const b of g.children)b.onclick=()=>{for(const x of g.children)x.setAttribute('aria-pressed',x===b);const k=g.dataset.k;V[k]=b.dataset.v;
+  if(k==='st'){$('#more').classList.toggle('hide',V.st!=='work');$('#other').classList.toggle('hide',V.st!=='moved')}
+  if(['ar','ca','pl'].includes(k)&&V.ar!=null&&V.ca!=null&&V.pl!=null){const s=+V.ar + +V.ca + +V.pl;$('#cls').textContent=s>=5?'A':s>=3?'B':'C'}
+  if(k==='cat'&&V.cat==='n')$('#fm').focus()};
+ if($('#ob'))$('#ob').onchange=()=>$('#obOur').classList.toggle('hide',!$('#ob').value.startsWith('f:'));
+ for(const inp of document.querySelectorAll('[data-ph]'))inp.onchange=()=>{const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f);V.photos[inp.dataset.ph]=1;inp.parentElement.style.backgroundImage=`url("${u}")`;inp.parentElement.classList.add('has')};
+ $('#save').onclick=()=>{
+  const e=$('#err'),bad=m=>{e.textContent=m;e.classList.remove('hide')},okId=v=>/^\d{13}$/.test(v);
+  const entOk=pre=>$('#'+pre+'u').checked||($('#'+pre+'e').value.trim()&&okId($('#'+pre+'i').value.trim()));
+  if(!V.st)return bad(t('e_status'));
+  if(!p&&!$('#nm').value.trim())return bad(t('e_name'));
+  if(V.st==='moved'){const ob=$('#ob').value;if(!ob)return bad(t('e_biz'));if(ob.startsWith('f:')){if(!$('#on').value.trim())return bad(t('e_name'));if(!entOk('o'))return bad(t('e_ent'))}}
+  if(V.st==='work'&&need){if(!V.cat)return bad(t('e_cat'));if(V.cat==='n'&&!$('#fm').value)return bad(t('e_fmt'));if(!entOk('l'))return bad(t('e_ent'))}
+  if(p)S.done[p.id]={st:V.st};
+  else{const h=S.here||CENTER,id='N-'+Date.now().toString(36);S.extra.push({id,name:$('#nm').value.trim(),addr:$('#ad').value.trim(),loc:'Bălți',fmt:$('#fm').value,lat:h.lat,lon:h.lon,cfmt:'',cabc:'',ocls:$('#cls').textContent.replace('—',''),ent:'',conf:''});S.done[id]={st:'work'};LS.set('extra',S.extra)}
+  LS.set('done',S.done);toast(t('saved'));vList()};
+}
+
+S.agent?vList():vLogin();
+}
+</script>
+</body>
+</html>
