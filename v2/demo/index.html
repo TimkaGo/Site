@@ -64,9 +64,10 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .foot .in{max-width:528px;margin:0 auto;display:flex;gap:10px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:700;max-width:90vw}
+#maptip{font-size:13px;color:var(--mute);margin-top:6px}
 #map{height:min(62vh,520px);border-radius:12px;border:1px solid var(--line);margin-top:10px;background:var(--sea)}
-.leaflet-div-icon.rn{background:var(--acc);color:var(--acci);border:2px solid #fff;border-radius:12px;font:800 12px Onest,sans-serif;display:grid;place-items:center}
-.leaflet-div-icon.me{background:#2a7fff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #2a7fff44}
+.rn{box-sizing:border-box;background:var(--acc);color:var(--acci);border:2px solid #fff;border-radius:12px;font:800 12px Onest,sans-serif;display:grid;place-items:center}
+.me{background:#2a7fff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #2a7fff44}
 .leaflet-popup-content{font:14px/1.4 Onest,sans-serif}
 .hide{display:none!important}.empty{padding:36px 0;text-align:center;color:var(--mute)}
 </style>
@@ -115,6 +116,7 @@ const TX={
  e_biz:['Выберите, что сейчас на месте.','Choose what is there now.','Alegeți ce este acum pe loc.'],e_ent:['Укажите юрлицо и IDNO из 13 цифр или отметьте «Не удалось узнать».','Enter the legal entity and a 13-digit IDNO, or tick “Could not find out”.','Indicați persoana juridică și IDNO din 13 cifre sau bifați „Nu am putut afla”.'],
  e_cat:['Ответьте, верна ли категория.','Answer whether the category is right.','Răspundeți dacă categoria e corectă.'],e_fmt:['Выберите правильный формат.','Choose the right format.','Alegeți formatul corect.'],
  saved:['Сохранено','Saved','Salvat'],gpsOk:['Координаты есть, точность','GPS fixed, accuracy','Coordonate primite, precizie'],toPt:['до точки','to outlet','până la punct'],gpsWait:['Определяю координаты…','Getting location…','Se determină locația…'],gpsNo:['GPS недоступен: в рабочей версии координаты обязательны','GPS unavailable: in the live version a position is required','GPS indisponibil: în versiunea de lucru coordonatele sunt obligatorii'],
+notiles:['Подложка карты здесь не загрузилась: в просмотре Claude внешние карты закрыты, на сайте карта видна полностью.','The map background did not load here: the Claude preview blocks external maps; on the website the map shows in full.','Fundalul hărții nu s-a încărcat aici: previzualizarea Claude blochează hărțile externe; pe site harta se vede complet.'],
  reset:['Сбросить демо','Reset demo','Resetează demo'],m:['м','m','m'],km:['км','km','km'],
  f_shop:['Магазин у дома','Convenience store','Magazin de proximitate'],f_super:['Супермаркет','Supermarket','Supermarket'],f_alco:['Алкомаркет','Liquor store','Magazin de băuturi'],f_meat:['Мясной с продуктовым отделом','Butcher with grocery','Măcelărie cu alimentară'],f_kiosk:['Киоск','Kiosk','Chioșc'],f_bar:['Бар','Bar','Bar'],f_cafe:['Кафе','Café','Cafenea'],f_rest:['Ресторан','Restaurant','Restaurant'],f_fast:['Фаст-фуд','Fast food','Fast-food'],f_fuel:['АЗС','Fuel station','Benzinărie'],f_pharm:['Аптека','Pharmacy','Farmacie'],f_chem:['Бытовая химия и косметика','Household & cosmetics','Chimie și cosmetice'],f_whs:['Оптовый склад','Wholesale','Depozit angro'],
  c_tt:['Традиционная розница','Traditional trade','Comerț tradițional'],c_mini:['Минимаркет','Minimarket','Minimarket'],c_pav:['Павильон','Pavilion','Pavilion'],
@@ -223,8 +225,8 @@ function draw(){
 }
 function drawMap(Ls,rt,rank){
  if(!window.L){$('#list').innerHTML='<p class="empty">Map library not loaded</p>';return}
- if(!$('#map')){$('#list').innerHTML='<div id="map"></div>';map=null}
- if(!map){map=window.L.map('map',{zoomControl:true});window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)}
+ if(!$('#map')){$('#list').innerHTML='<div id="map"></div><p id="maptip" class="hide"></p>';map=null}
+ if(!map){map=window.L.map('map',{zoomControl:true});window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).on('tileerror',()=>{const x=$('#maptip');if(x&&x.classList.contains('hide')){x.textContent=t('notiles');x.classList.remove('hide')}}).addTo(map)}
  else map.eachLayer(l=>{if(!(l instanceof window.L.TileLayer))map.removeLayer(l)});
  const Lf=window.L,b=[];
  for(const p of Ls){if(!p.lat)continue;const done=S.done[p.id];b.push([p.lat,p.lon]);
@@ -233,7 +235,8 @@ function drawMap(Ls,rt,rank){
   pop.querySelector('[data-open]').onclick=e=>{e.preventDefault();vVisit(p)};mk.bindPopup(pop).addTo(map)}
  const h=S.here||CENTER;Lf.marker([h.lat,h.lon],{icon:Lf.divIcon({className:'me',iconSize:[16,16]})}).addTo(map);b.push([h.lat,h.lon]);
  if(rt.length)Lf.polyline([[h.lat,h.lon],...rt.map(p=>[p.lat,p.lon])],{color:'#0b4a3f',weight:4,opacity:.8,dashArray:'8 6'}).addTo(map);
- setTimeout(()=>{map.invalidateSize();if(b.length)map.fitBounds(b,{padding:[30,30]})},50);
+ if(b.length)map.fitBounds(b,{padding:[24,24],maxZoom:16});
+ setTimeout(()=>{if(!map)return;map.invalidateSize();if(b.length)map.fitBounds(b,{padding:[24,24],maxZoom:16})},120);
 }
 
 /* ===== Визит ===== */
