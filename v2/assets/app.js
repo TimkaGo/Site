@@ -26,7 +26,7 @@ if(cv&&window.G){
   let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;const B=window.B||[];for(const p of G.concat(B)){la0=Math.min(la0,p[0]);la1=Math.max(la1,p[0]);lo0=Math.min(lo0,p[1]);lo1=Math.max(lo1,p[1])}
   let bd=[],sel=null,vis=[],segC=[],pts=[],W=0,H=0,dpr=1,pings=[],tPrev=0,dotC='#888',accC='#f00';
   const layout=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
-    const cs=getComputedStyle(document.documentElement);dotC=cs.getPropertyValue('--dot').trim();segC=[dotC,1,2,3,4,5,6].map((v,i)=>i?cs.getPropertyValue('--s'+i).trim():v);accC=cs.getPropertyValue('--acc').trim();
+    const cs=getComputedStyle(document.documentElement);dotC=cs.getPropertyValue('--dot').trim();segC=window.SC||[dotC,1,2,3,4,5,6].map((v,i)=>i?cs.getPropertyValue('--s'+i).trim():v);accC=cs.getPropertyValue('--acc').trim();
     const kx=Math.cos(47*Math.PI/180),sx=(lo1-lo0)*0.006*kx,sy=(la1-la0)*0.004,s=Math.min(W*.94/sx,H*.94/sy),ox=(W-sx*s)/2,oy=(H-sy*s)/2;
     const P=p=>[ox+(p[1]-lo0)*0.006*kx*s,oy+(la1-p[0])*0.004*s,p[2]|0];pts=G.map(P);bd=B.map(P);filt()};
   const filt=()=>{vis=sel===null?pts:pts.filter(p=>p[2]===sel)};;
