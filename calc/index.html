@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script>window.CALC_CLIENT=1</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор полевого аудита</title>
+<meta name="claude:search" content="Калькулятор стоимости полевого аудита торговых точек для заказчика: выбор категории продукта, районов, типа аудита и блоков. Показывает число точек, время в точке, число аудиторов и срок, стоимость проекта без НДС и с НДС и текст расчёта для копирования.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0b1513);--card:light-dark(#fff,#13221f);--ink:light-dark(#0f1f1b,#e6efe9);--mut:light-dark(#5b6b66,#93a8a0);--line:light-dark(#dfe5e0,#24362f);--em:#0b4a3f;--lime:#c8f560;--acc:light-dark(#0b4a3f,#c8f560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--em);color:#eaf5ee;padding:28px max(4vw,16px) 22px}
+header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:700;color:#fff}
+header p{margin:0;max-width:70ch;color:#cfe3d8}
+main{max-width:1280px;margin:0 auto;padding:20px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:22px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}#res{position:static!important}}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+h3{font-size:15px;margin:16px 0 8px;color:var(--mut);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#fff}
+details.g{border-top:1px solid var(--line);padding:6px 0}
+details.g summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:600;list-style:none}
+details.g summary::-webkit-details-marker{display:none}
+details.g summary::before{content:'▸';color:var(--mut)}details.g[open] summary::before{content:'▾'}
+details.g summary span{color:var(--mut);font-weight:400;font-size:14px}
+details.g .row{padding:4px 0 10px}
+.chip.s{min-height:38px;padding:6px 12px;font-size:14px}
+.chip small{opacity:.75;margin-left:4px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;background:var(--lime);color:#0b2a22}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+:focus-visible{outline:3px solid #7fd6a8;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+label.f input,label.f select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+.dist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;max-height:330px;overflow:auto;padding:4px 2px;border-top:1px solid var(--line);margin-top:10px}
+.dist label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px;cursor:pointer}
+.dist input{width:18px;height:18px;accent-color:var(--em)}
+.dist span.n{margin-left:auto;color:var(--mut);font-size:13px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+input[type=range]{width:100%;accent-color:var(--em);min-height:32px}
+#res{position:sticky;top:14px}
+.big{background:var(--em);color:#fff;border:0}
+.big .lbl{color:#bfe0cf;font-size:14px}
+.big .tot{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1.05;color:var(--lime);margin:4px 0 2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px}
+.kp b{display:block;font-size:22px;color:#fff}
+.kp span{font-size:13px;color:#bfe0cf}
+.cur{display:flex;gap:6px;margin-top:14px}
+.cur .chip{color:#fff;border-color:#2f6b5d;min-height:38px;padding:6px 12px}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip em{font-style:normal;font-size:12px;margin-left:6px;opacity:.8}
+.cur .chip[aria-pressed=true]{background:var(--lime);color:#0b2a22;border-color:var(--lime)}
+.bars div.r{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--acc)}
+.bars .v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tl{display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.tl b{font-variant-numeric:tabular-nums}
+.tl.s{font-size:17px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.45 ui-monospace,Consolas,monospace;margin:10px 0 0}
+.hide{display:none!important}
+.client .int{display:none!important}
+.warn{background:#fff3c4;color:#5b4300;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
+#load{padding:30px;text-align:center;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Калькулятор полевого аудита</h1>
+<p id="hp">Выберите заказчика, продукт, территорию и тип аудита: калькулятор возьмёт число точек из Базы ТТ, оценит дни, дорогу и работу офиса и покажет себестоимость и цену для клиента.</p>
+</header>
+<div id="load">Загружаю Базу ТТ…</div>
+<main id="app" class="hide">
+<div>
+<section>
+<h2>Для кого расчёт</h2>
+<div class="row" id="who"></div>
+<p class="note" id="wdesc"></p>
+</section>
+
+<section>
+<h2 id="h2p">Фокус под продукт клиента</h2>
+<p class="note" style="margin:0 0 10px">Выберите одно или несколько направлений (дистрибьютор часто ведёт несколько): калькулятор оставит только те форматы точек, где этот продукт реально продаётся или используется. Состав можно поправить вручную ниже.</p>
+<div class="row" id="prof"></div>
+<p class="note" id="pdesc"></p>
+<div id="fmt"></div>
+<h3>Тип торговли</h3>
+<div class="row" id="tts"></div>
+<h3>Ценовой уровень точки</h3>
+<div class="row" id="pls"></div>
+<p class="note">Ценовой уровень пока известен примерно у четверти точек, поэтому «Не задан» лучше оставлять включённым.</p>
+</section>
+
+<section>
+<h2>Территория и точки</h2>
+<h3>Регион</h3>
+<div class="row" id="reg"></div>
+<div class="dist" id="dist"></div>
+<h3>Тип населённого пункта</h3>
+<div class="row" id="typ"></div>
+<h3>Какие точки брать</h3>
+<div class="row" id="sts"></div>
+<h3>Охват</h3>
+<div class="row" id="cov"></div>
+<div class="grid" style="margin-top:10px" id="covIn">
+<label class="f">Активная база клиента, точек<input type="number" id="clN" min="1"></label>
+<label class="f" id="fPot">Плюс точки рынка вне базы клиента, %<input type="number" id="potP" min="0" max="100"></label>
+</div>
+<div class="grid" style="margin-top:14px" id="smpIn">
+<label class="f">Выборка, % точек: <b id="smpv"></b><input type="range" id="smp" min="1" max="100" step="1"></label>
+<label class="f" id="fMan">Или задать число точек вручную<input type="number" id="man" min="0" placeholder="из базы"></label>
+</div>
+<p class="note" id="pinfo"></p>
+</section>
+
+<section>
+<h2>Тип аудита и блоки</h2>
+<p class="note" style="margin:0 0 10px">Шаблон включает блоки, как в приложении аудита. Включите или выключите блоки: время в точке и обработка в офисе пересчитаются.</p>
+<div class="row" id="aud"></div>
+<p class="note" id="adesc"></p>
+<div class="grid" style="margin-top:12px">
+<label class="f">SKU в матрице клиента<input type="number" id="sku" min="1"></label>
+<label class="f">Категорий / полок в точке<input type="number" id="cat" min="1"></label>
+<label class="f" id="fBuy">Покупка на визит, лей (по чекам, без наценки)<input type="number" id="buy" min="0"></label>
+</div>
+<div id="blk"></div>
+<p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p>
+<div class="tl s" style="margin-top:8px"><span>Время в точке</span><b id="amv"></b></div>
+<div class="tl int"><span>Обработка в офисе на точку</span><b id="prv"></b></div>
+<h3 class="int">Проект</h3>
+<div class="grid int">
+<label class="f">Контрольные визиты, % точек<input type="number" id="ctrl" min="0" max="100"></label>
+<label class="f">Подготовка (бриф, анкета, шаблон), ч<input type="number" id="setup" min="0"></label>
+<label class="f">Отчёт и выводы, ч (на малых проектах меньше)<input type="number" id="rep" min="0"></label>
+<label class="f">+ отчёт, ч на каждые 1000 точек<input type="number" id="rep1k" min="0"></label>
+</div>
+</section>
+
+<section class="int">
+<h2>Исполнители</h2>
+<div class="row" id="exe"></div>
+<div id="ownBox">
+<div class="grid" style="margin-top:14px">
+<label class="f">База выездов<select id="base"><option value="b">Бельцы</option><option value="c">Кишинёв</option><option value="a">Бельцы и Кишинёв (ближайшая)</option></select></label>
+<label class="f">Оплата аудитора<select id="pay"><option value="d">за день</option><option value="p">за точку</option></select></label>
+<label class="f" id="fDay">Ставка в день, лей<input type="number" id="dayR" min="0"></label>
+<label class="f" id="fPt">Ставка за точку, лей<input type="number" id="ptR" min="0"></label>
+<label class="f">Суточные (питание), лей/день<input type="number" id="diem" min="0"></label>
+<label class="f">Рабочих часов в дне<input type="number" id="hrs" min="4" max="12"></label>
+<label class="f">Парковка и вход между точками в городе, мин<input type="number" id="mvC" min="0"></label>
+<label class="f">То же в селе, мин<input type="number" id="mvV" min="0"></label>
+</div>
+<h3>Транспорт и ночёвки</h3>
+<div class="grid">
+<label class="f">Расход, л/100 км<input type="number" id="fuel" min="0" step="0.5"></label>
+<label class="f">Топливо, лей/л<input type="number" id="fp" min="0" step="0.5"></label>
+<label class="f">Износ авто, лей/км<input type="number" id="amo" min="0" step="0.1"></label>
+<label class="f">Скорость в городе, км/ч<input type="number" id="spC" min="5"></label>
+<label class="f">Выезд с ТП: минут на точку маршрута ТП (с дорогой)<input type="number" id="ridM" min="5"></label>
+<label class="f">Скорость по трассе, км/ч<input type="number" id="spH" min="20"></label>
+<label class="f">Скорость по району, км/ч<input type="number" id="spL" min="10"></label>
+<label class="f">Ночёвка, если дорога дольше, мин<input type="number" id="ovT" min="0"></label>
+<label class="f">Гостиница, лей/ночь<input type="number" id="htl" min="0"></label>
+<label class="f">Дней в одной поездке<input type="number" id="trip" min="2" max="10"></label>
+</div>
+</div>
+<div id="agBox" class="hide">
+<div class="grid" style="margin-top:14px">
+<label class="f">Исполнителей в команде<input type="number" id="agN" min="1"></label>
+<label class="f">Фикс исполнителю за проект, €<input type="number" id="agF" min="0"></label>
+<label class="f">Точек в дневном маршруте<input type="number" id="agR" min="1"></label>
+<label class="f">Обычный визит без аудита, мин<input type="number" id="agV" min="1"></label>
+<label class="f">Аудит, % от времени в точке<input type="number" id="agS" min="5" max="90"></label>
+</div>
+<p class="note">Аутсорс-команда: полевой персонал партнёра. Исполнители едут по своим обычным маршрутам в те же магазины: в точке 70% времени своя работа, 30% аудит, визит просто становится длиннее. Если блоки аудита не помещаются в эти 30%, аудит одной точки растягивается на несколько визитов. Дорогу калькулятор не считает. Срок = точки ÷ (исполнители × точек аудита в день).</p>
+</div>
+</section>
+
+<section>
+<h2 id="h2o">Офис, эксперты и цена</h2>
+<div class="grid">
+<label class="f int">Координатор, ч на 1 день аудитора<input type="number" id="coH" min="0" step="0.1"></label>
+<label class="f int">Координатор, лей/ч<input type="number" id="coR" min="0"></label>
+<label class="f int">Оператор обработки, лей/ч<input type="number" id="ofR" min="0"></label>
+<label class="f int">Эксперт, €/ч<input type="number" id="exR" min="0"></label>
+<label class="f int">Приложение и прочее, лей на проект<input type="number" id="tech" min="0"></label>
+<label class="f int">Накладные, %<input type="number" id="ovh" min="0"></label>
+<label class="f int">Маржа, % к себестоимости<input type="number" id="mrg" min="0"></label>
+<label class="f int">Курс, лей за 1 €<input type="number" id="eur" min="1" step="0.01"></label>
+<label class="f">Срок полевых работ, рабочих дней<input type="number" id="dl" min="1"></label>
+<label class="f int">НДС<select id="vat"><option value="0">без НДС</option><option value="20">+20% НДС</option></select></label>
+</div>
+<div class="row int" style="margin-top:14px"><button class="btn ghost" id="rst">Сбросить к стандартным ставкам</button></div>
+
+</section>
+
+<section>
+<h2>По районам</h2>
+<div class="scroll"><table id="tbl"></table></div>
+
+</section>
+</div>
+
+<div id="res">
+<section class="big">
+<div class="lbl" id="tLbl">Цена для клиента</div>
+<div class="tot" id="tot"></div>
+<div class="lbl" id="tSub"></div>
+<div class="kp" id="kp"></div>
+<div class="cur" id="cur"></div>
+</section>
+<section>
+<h2>Из чего складывается</h2>
+<div class="bars" id="bars"></div>
+<div id="tls"></div>
+<div id="wn"></div>
+</section>
+<section>
+<h2>Смета</h2>
+<div class="row"><button class="btn" id="cp">Скопировать смету</button><span class="note" id="cpm" style="align-self:center"></span></div>
+<pre id="txt"></pre>
+</section>
+</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CL=!!window.CALC_CLIENT;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG={
+ 'Север':['Briceni','Edineț','Ocnița','Dondușeni','Drochia','Soroca','Florești','Sîngerei','Rîșcani','Glodeni','Fălești','mun. Bălți'],
+ 'Центр':['Anenii Noi','Criuleni','Călărași','Dubăsari','Hîncești','Ialoveni','Nisporeni','Orhei','Rezina','Strășeni','Telenești','Ungheni','Șoldănești'],
+ 'Юг':['Basarabeasca','Cahul','Cantemir','Cimișlia','Căușeni','Leova','Taraclia','UTA Găgăuzia','Ștefan Vodă'],
+ 'Кишинёв':['mun. Chișinău']};
+const PROF={
+ all:{n:'Все форматы',d:'Без фокуса: все точки базы.',f:null},
+ spirit:{n:'Крепкий алкоголь',d:'Продуктовая розница, алкомаркеты, бары, рестораны, гостиницы, АЗС и опт. Без аптек, услуг, учреждений и непродуктовых магазинов.',f:'R01 R02 R03 R05 R08 R11 R19 R99 H01 H02 H03 H04 H05 H06 H10 H11 H12 H13 H14 F01 W01 W02'},
+ wine:{n:'Вино',d:'Как крепкий алкоголь, плюс специализированные магазины; без фаст-фуда.',f:'R01 R02 R03 R05 R08 R11 R19 R99 H01 H02 H03 H04 H05 H07 H10 H11 H12 H13 H14 F01 W01 W02'},
+ beer:{n:'Пиво',d:'Продуктовая розница, пивные и алкомаркеты, вся «питейная» HoReCa, АЗС, опт.',f:'R01 R02 R03 R04 R05 R06 R08 R13 R19 R99 H01 H02 H03 H04 H05 H06 H10 H11 H12 H13 H14 F01 W01 W02'},
+ soft:{n:'Напитки и вода',d:'Почти вся продуктовая розница, киоски, вся HoReCa, АЗС, фитнес, школы и опт.',f:'R01 R02 R03 R04 R05 R06 R08 R10 R11 R13 R19 R20 R99 H01 H02 H03 H04 H05 H06 H07 H08 H10 H11 H12 H13 H14 F01 S02 I01 W01 W02'},
+ conf:{n:'Кондитерка и снеки',d:'Продуктовая розница, киоски и пресса, кондитерские и кофейни, фаст-фуд, АЗС, опт.',f:'R01 R02 R03 R04 R08 R10 R11 R13 R19 R99 H06 H07 H08 F01 W01 W02'},
+ coffee:{n:'Кофе и чай',d:'Продуктовая розница, кофейни, кафе, рестораны, гостиницы, кейтеринг, АЗС, опт.',f:'R01 R02 R03 R04 R11 R99 H01 H02 H07 H08 H10 H11 H12 F01 W01 W02'},
+ dairy:{n:'Молочка и свежие продукты',d:'Продуктовая розница с холодом, рынки, кухня HoReCa, сады, школы и больницы.',f:'R01 R02 R03 R08 R11 R19 R99 H01 H02 H07 H08 H10 H11 H12 I01 I02 W01 W02'},
+ tob:{n:'Табак',d:'Продуктовая розница, алко- и табачные, пресса, АЗС, бары и клубы.',f:'R01 R02 R03 R05 R06 R12 R13 R99 H03 H04 H05 H13 F01 W01 W02'},
+ hpc:{n:'Бытовая химия и косметика',d:'Сети и магазины у дома, магазины химии и хозтоваров, рынки, салоны красоты, опт.',f:'R01 R02 R03 R14 R17 R19 R99 S01 W01 W02'},
+ pet:{n:'Корма для животных',d:'Зоомагазины и ветаптеки, агро, супер- и гипермаркеты, крупные магазины у дома, опт.',f:'R01 R02 R03 R15 R18 R99 W01 W02'},
+ pharma:{n:'Аптечные и БАД',d:'Аптеки, косметика, супер- и гипермаркеты, фитнес.',f:'P01 R01 R02 R14 S02 W02'},
+ auto:{n:'Авто: масла и химия',d:'АЗС, автозапчасти, автосервисы и мойки, стройматериалы, опт.',f:'F01 R21 S05 S06 R16 W02'},
+ diy:{n:'Стройка и хозтовары',d:'Стройматериалы, хозтовары, агро и сад, опт.',f:'R16 R17 R18 W01 W02'},
+ food:{n:'Поставки для кухни HoReCa',d:'Рестораны, кафе, фаст-фуд, кондитерские, банкеты, гостиницы, базы отдыха, учреждения с питанием.',f:'H01 H02 H06 H07 H08 H10 H11 H12 I01 I02 W01 W02'}};
+const WHO={
+ prod:{n:'Производитель / бренд-владелец',d:'Где бренд реально стоит на полке, по какой цене и как выглядит рядом с конкурентами. По умолчанию: Store Check «всухую» по рынку, выборка 10%.',aud:'scd',cov:'all',smp:10,rec:['scd','sctp','ms','srez']},
+ dist:{n:'Дистрибьютор',d:'Какие точки территории он не обслуживает и как работает его команда. По умолчанию: срез территории, его база + 10% рынка вне базы.',aud:'srez',cov:'clp',smp:100,rec:['srez','sctp','scd']},
+ imp:{n:'Импортёр',d:'Как его бренды представлены у дистрибьюторов и в сетях, цены к рекомендованным. По умолчанию: Store Check «всухую», выборка 10%.',aud:'scd',cov:'all',smp:10,rec:['scd','ms','sctp']},
+ own:{n:'Собственник / инвестор',d:'Независимый взгляд на работу торговой команды и сервис в точке. По умолчанию: Store Check с ТП по базе компании, выборка 10%.',aud:'sctp',cov:'cl',smp:10,rec:['sctp','ms','scd']}};
+const TYP=['Мун. Кишинёв/Бельцы','Города','Сёла'];
+const AUD={
+ srez:{n:'Срез территории',d:'Перепись точек: статус, формат и юрлицо, фото фасада, новые точки.',b:'status gps format newpt ph_fac client trip comment',ctrl:5,setup:6,rep:6,rep1k:2},
+ scd:{n:'Store Check «всухую»',d:'Аудитор сам: полка, наличие по матрице, цены, доля полки, POS, оборудование, конкуренты.',b:'status gps format ph_fac ph_shelf check matrix price share pos equip survey compet trip report comment',ctrl:10,setup:12,rep:8,rep1k:10},
+ sctp:{n:'Store Check с ТП',d:'Выезд с торговым представителем: его визит, заказ, долг, маршрут, Call и Strike Rate.',b:'status gps ph_fac ph_shelf check matrix price pos rep order debt routechk kpi tasks trip report comment',ctrl:0,setup:10,rep:8,rep1k:10},
+ ms:{n:'Тайный покупатель',d:'Сценарий покупки без раскрытия аудитора, цены и наличие, отчёт после визита.',b:'status gps ph_fac matrix price compet mystery report comment',ctrl:0,setup:6,rep:4,rep1k:12}};
+// blocks as in the audit app: [key, name, min in point, office min, per: ''|'sku'|'cat']
+const BLK=[
+ ['Точка',[['base','Вход, поиск точки, представление',2,0,'',1],['status','Статус точки',0.5,0],['gps','GPS и радиус',0,0],['format','Формат, категория, юрлицо и IDNO',1.5,0.5],['newpt','Новые точки рядом',0.5,0.2]]],
+ ['Фото',[['ph_fac','Фото фасада',0.5,0.2],['ph_shelf','Фото полки',1,0.4,'cat']]],
+ ['Store Check',[['check','Чек-лист с баллами',3,0.3],['matrix','Наличие и OOS по матрице',0.2,0.03,'sku'],['price','Цены и промо',0.3,0.05,'sku'],['share','Доля полки и место',3,0.8,'cat'],['pos','POS-материалы',1.5,0.3],['equip','Оборудование',2,0.3],['survey','Мнение продавца',3,0.5],['compet','Конкуренты в точке',2,0.3]]],
+ ['Аудит ТП (выезд с ТП)',[['rep','Чек-лист визита ТП',15,1],['order','Заказ: план и факт',1,0.2],['debt','Актуализация дебиторки',2,0.3],['routechk','Сверка маршрута ТП',0,0.2],['kpi','Call Rate и Strike Rate',0,0.1],['tasks','Задачи по точке',0,0]]],
+ ['Режимы',[['mystery','Тайный покупатель: сценарий и отчёт',15,2],['revisit','Повторный аудит, сравнение',0,0.3],['client','Клиент компании?',0.3,0],['trip','Длина дневного маршрута',0,0],['report','Отчёт клиенту одной кнопкой',0,0]]],
+ ['Общее',[['comment','Комментарий',0.5,0.1]]]];
+const BL=BLK.flatMap(g=>g[1]);
+const MYST_OK=new Set('base status gps ph_fac matrix price pos compet mystery revisit report trip comment'.split(' '));
+const OWN_ONLY=new Set('mystery rep order debt routechk kpi tasks'.split(' '));
+const bname=k=>(BL.find(b=>b[0]===k)||[k,k])[1];
+function why(k){if(S.blk.includes(k))return '';
+ if(S.exe==='ag'&&OWN_ONLY.has(k))return 'только свой штат';
+ if(k!=='mystery'&&S.blk.includes('mystery')&&!MYST_OK.has(k))return 'нельзя с тайным покупателем';
+ if(k==='mystery'){const c=S.blk.filter(x=>!MYST_OK.has(x));if(c.length)return 'нельзя с: '+c.map(bname).join(', ')}
+ return ''}
+function sanitize(){if(S.blk.includes('mystery'))S.blk=S.blk.filter(x=>MYST_OK.has(x));if(S.blk.some(x=>OWN_ONLY.has(x)))S.exe='own'}
+function bmult(b){return b[4]==='sku'?S.sku:b[4]==='cat'?S.cat:1}
+function amin(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[2]*bmult(b):0),0)}
+function aproc(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[3]*bmult(b):0),0)}
+const BASES={b:{n:'Бельцы',lat:47.7615,lon:27.929,d:'mun. Bălți'},c:{n:'Кишинёв',lat:47.0105,lon:28.8638,d:'mun. Chișinău'}};
+const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:20,cat:1,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:1001.0,ptR:57.2,diem:214.5,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
+const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','cat','buy','spC','ridM','ctrl','setup','rep','rep1k'];
+let S,D,F,TT,PL,PT,AGG;
+const KEY='auditCalc.client.v1';
+function load(){let s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}S=Object.assign({},DEF,AUD[DEF.aud],s);if(!S.dist)S.dist=distOfReg(S.reg);if(!WHO[S.who])S.who='dist';if(typeof S.prof==='string'){S.profs=S.prof==='own'?['all']:[S.prof];S.edit=S.prof==='own';delete S.prof}S.profs=S.profs.filter(k=>PROF[k]);if(!S.profs.length)S.profs=['all'];if(!S.fmt)S.fmt=profFmt(S.profs);delete S.chs;
+ if(!AUD[S.aud]&&S.aud!=='own')S.aud='srez';if(!S.blk)S.blk=(AUD[S.aud]||AUD.srez).b.split(' ');sanitize();
+ // project hours always come from the template (old saved values must not linger; in the client version they are hidden)
+ const pa=AUD[S.aud]||AUD[S.pre]||AUD.srez;if(CL||AUD[S.aud])Object.assign(S,{ctrl:pa.ctrl,setup:pa.setup,rep:pa.rep,rep1k:pa.rep1k})}
+function profFmt(ks){if(ks.includes('all'))return F.map(f=>f[0]);return [...new Set(ks.flatMap(k=>PROF[k].f.split(' ')))]}
+function profName(){return (S.profs.includes('all')?'все форматы':S.profs.map(k=>PROF[k].n).join(' + '))+(S.edit?' (форматы изменены вручную)':'')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function distOfReg(r){return r.flatMap(k=>REG[k])}
+const km=(a,b,c,d)=>{const r=Math.PI/180;return 6371*2*Math.asin(Math.sqrt(Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2))};
+const fm=(v,dp=0)=>v.toLocaleString('ru-RU',{maximumFractionDigits:dp,minimumFractionDigits:dp});
+const typOf=t=>t===0?0:t===1?1:2;
+
+function chip(id,label,on,extra=''){return `<button class="chip" data-v="${esc(id)}" aria-pressed="${on}">${esc(label)}${extra}</button>`}
+// AGG: per district, per settlement count of points passing format/trade/price/status filters; also per-format and per-district counts
+function aggregate(){const fs=new Set(S.fmt),tt=new Set(S.tt),pl=new Set(S.pl),ds=new Set(S.dist);
+ const set=D.map(d=>new Float64Array(d.s.length)),byD=new Array(D.length).fill(0),byF={};
+ for(let i=0;i<PT.length;i+=6){const di=PT[i],sj=PT[i+1],f=F[PT[i+2]][0];
+  if(S.st==='c'&&!PT[i+5])continue;if(!tt.has(PT[i+3])||!pl.has(PT[i+4]))continue;if(!S.typ.includes(typOf(D[di].s[sj][1])))continue;
+  if(ds.has(D[di].n))byF[f]=(byF[f]||0)+1;
+  if(!fs.has(f))continue;set[di][sj]++;byD[di]++}
+ AGG={set,byD,byF}}
+function renderScope(){
+ $('reg').innerHTML=Object.keys(REG).map(k=>chip(k,k,S.reg.includes(k))).join('')+chip('_all','Вся страна',S.reg.length===4)+chip('_none','Снять все',false);
+ $('dist').innerHTML=D.map((d,di)=>{const n=AGG.byD[di];return `<label><input type="checkbox" data-d="${esc(d.n)}" ${S.dist.includes(d.n)?'checked':''}>${esc(d.n.replace('mun. ',''))}<span class="n">${fm(n)}</span></label>`}).join('');
+ $('typ').innerHTML=TYP.map((t,i)=>chip(i,t,S.typ.includes(i))).join('');
+ $('prof').innerHTML=Object.entries(PROF).map(([k,p])=>chip(k,p.n,S.profs.includes(k))).join('')+(S.edit?chip('own','Свой набор форматов',true):'');
+ $('pdesc').textContent=(S.profs.length>1?'Выбрано направлений: '+S.profs.length+'. Форматы объединены: '+S.fmt.length+'. ':'')+S.profs.map(k=>PROF[k].d).join(' ')+(S.edit?' Набор форматов изменён вручную.':'');
+ const open=new Set([...document.querySelectorAll('#fmt details[open]')].map(x=>x.dataset.c));
+ const ORD=['Розница','HoReCa','АЗС','Аптеки','Опт','Услуги','Учреждения'],chans=[...new Set(F.map(f=>f[2]))].sort((x,y)=>(ORD.indexOf(x)+1||99)-(ORD.indexOf(y)+1||99));
+ $('fmt').innerHTML=chans.map(c=>{const fs=F.filter(f=>f[2]===c),on=fs.filter(f=>S.fmt.includes(f[0])),n=on.reduce((a,f)=>a+(AGG.byF[f[0]]||0),0);
+  return `<details class="g" data-c="${esc(c)}" ${open.has(c)?'open':''}><summary>${esc(c)}<span>выбрано ${on.length} из ${fs.length} · ${fm(n)} точек</span></summary><div class="row" data-ch="${esc(c)}">`+
+  chip('_all','все',false,'').replace('class="chip"','class="chip s"')+chip('_none','ни одного',false).replace('class="chip"','class="chip s"')+
+  fs.map(f=>chip(f[0],f[1],S.fmt.includes(f[0]),`<small>${fm(AGG.byF[f[0]]||0)}</small>`).replace('class="chip"','class="chip s"')).join('')+'</div></details>'}).join('');
+ $('tts').innerHTML=TT.map((t,i)=>chip(i,t,S.tt.includes(i))).join('');
+ $('pls').innerHTML=PL.map((t,i)=>chip(i,t,S.pl.includes(i))).join('');
+ $('cov').innerHTML=chip('all','Все точки рынка',S.cov==='all')+chip('cl','Только база клиента',S.cov==='cl')+chip('clp','База клиента + потенциал',S.cov==='clp');
+ $('covIn').classList.toggle('hide',S.cov==='all');$('fPot').classList.toggle('hide',S.cov!=='clp');$('fMan').classList.toggle('hide',S.cov!=='all');
+ $('sts').innerHTML=chip('a','Все незакрытые',S.st==='a')+chip('c','Только действующие',S.st==='c');
+ $('who').innerHTML=Object.entries(WHO).map(([k,w])=>chip(k,w.n,S.who===k)).join('');
+ $('wdesc').textContent=WHO[S.who].d;
+ $('aud').innerHTML=Object.entries(AUD).map(([k,a])=>chip(k,a.n,S.aud===k,WHO[S.who].rec[0]===k?'<em>рекомендуем</em>':'')).join('')+chip('own','Свои настройки',S.aud==='own');
+ const oo=S.blk.filter(x=>OWN_ONLY.has(x));
+ $('exe').innerHTML=chip('own','Свои аудиторы',S.exe==='own')+chip('ag','Аутсорс-команда',S.exe==='ag',oo.length?`<em>нельзя с: ${esc(oo.map(bname).join(', '))}</em>`:'').replace('class="chip"',oo.length?'disabled class="chip"':'class="chip"');
+ $('cur').innerHTML=['MDL','EUR'].map(c=>chip(c,c==='MDL'?'в леях':'в евро',S.cur===c)).join('');
+ $('adesc').textContent=S.aud==='own'?'Свой набор блоков.':AUD[S.aud].d;
+ $('blk').innerHTML=BLK.map(([g,bs])=>{const on=bs.filter(b=>b[5]||S.blk.includes(b[0])),m=on.reduce((a,b)=>a+b[2]*bmult(b),0);
+  return `<details class="g"${on.length?' open':''}><summary>${esc(g)}<span>${on.length} из ${bs.length} · ${fm(m,1)} мин</span></summary><div class="row" data-bg="1">`+
+  bs.map(b=>{const m=b[2]*bmult(b),x=b[5]?' (всегда)':'',w=b[5]?'':why(b[0]);return chip(b[0],b[1]+x,!!(b[5]||S.blk.includes(b[0])),`<small>${m?fm(m,1)+' мин':'авто'}</small>`+(w?`<em>${esc(w)}</em>`:'')).replace('class="chip"',w?'disabled class="chip s"':'class="chip s"')}).join('')+'</div></details>'}).join('');
+ $('fBuy').classList.toggle('hide',!S.blk.includes('mystery'));
+ $('amv').textContent=fm(amin(),1)+' мин';$('prv').textContent=fm(aproc(),1)+' мин';
+ $('ownBox').classList.toggle('hide',S.exe!=='own');$('agBox').classList.toggle('hide',S.exe!=='ag');
+ $('fDay').classList.toggle('hide',S.pay!=='d');$('fPt').classList.toggle('hide',S.pay!=='p');
+}
+function fillInputs(){for(const k of NUM.concat(['base','pay','vat']))if($(k))$(k).value=S[k];$('man').value=S.man;$('smpv').textContent=S.smp+'%'}
+
+function calc(){
+ const AM=amin(),W=S.hrs*60;
+ let full=0;D.forEach((d,di)=>{if(S.dist.includes(d.n))full+=AGG.byD[di]});
+ let tgt=0;const man=parseFloat(S.man);
+ if(S.cov==='cl')tgt=S.clN*S.smp/100;else if(S.cov==='clp')tgt=(S.clN+S.potP/100*Math.max(0,full-S.clN))*S.smp/100;else if(man>0)tgt=man;
+ const f=tgt?Math.min(1,tgt/Math.max(1,full)):S.smp/100;
+ // ride-along with a sales rep: the auditor goes in the rep's car along the rep's route
+ const ride=S.blk.includes('rep');
+ let rows=[],P0=0;
+ for(const [di,d] of D.entries()){if(!S.dist.includes(d.n))continue;
+  let P=0,T=0,kmL=0,V=0,kmIn=0;
+  d.s.forEach((s,j)=>{const t=typOf(s[1]);if(!S.typ.includes(t))return;
+   const N=AGG.set[di][j];if(!N)return;
+   const p=N*f,vis=1-(1-f)**N;P+=p;
+   // hop between neighbouring audited points ≈ 0.6·√(area/points) × 1.3 road factor; area by settlement size
+   const A=s[0]==='Chișinău'?120:t===0?40:t===1?10:4,hop=Math.min(Math.sqrt(A)*1.3,0.78*Math.sqrt(A/Math.max(1,p)));
+   if(ride)T+=p*S.ridM;else{T+=p*(AM+(t===2?S.mvV:S.mvC)+hop/S.spC*60);kmIn+=p*hop}
+   if(!ride&&j>0&&s[2]>2){const k=Math.max(3,s[2]*0.8)*vis;kmL+=k;T+=k/S.spL*60;V+=vis}});
+  if(P<0.5)continue;
+  const B=S.base==='a'?(km(BASES.b.lat,BASES.b.lon,d.lat,d.lon)<km(BASES.c.lat,BASES.c.lon,d.lat,d.lon)?BASES.b:BASES.c):BASES[S.base];
+  kmL+=kmIn;
+  const own=d.n===B.d,C=own?0:km(B.lat,B.lon,d.lat,d.lon)*1.3,t=C/S.spH*60;
+  let days,kmT,nights=0,trips=0;
+  if(t>S.ovT){const d0=T/W;trips=d0/S.trip;days=d0+trips*2*t/W;kmT=trips*2*C+kmL;nights=Math.round(trips*(S.trip-1))}
+  else{const eff=Math.max(W-2*t,60);days=T/eff;kmT=days*2*C+kmL}
+  rows.push({n:d.n,P,days,km:kmT,nights,trips,V,C,t});P0+=P}
+ // a target above the market count (client base bigger than our base) scales up proportionally
+ if(tgt>P0+0.5&&P0>0){const k=tgt/P0;rows.forEach(r=>{r.P*=k;r.days*=k;r.km*=k;r.nights=Math.round(r.nights*k)});P0=man}
+ const P=Math.round(P0),AD=Math.ceil(rows.reduce((a,r)=>a+r.days,0)*2)/2,KM=rows.reduce((a,r)=>a+r.km,0),NT=rows.reduce((a,r)=>a+r.nights,0);
+ const eur=S.eur,L={};
+ if(S.exe==='own'){
+  L['Работа аудиторов']=S.pay==='d'?AD*S.dayR:P*S.ptR;
+  L['Суточные']=AD*S.diem;
+  L['Авто и топливо']=KM*(S.fuel/100*S.fp+S.amo);
+  L['Гостиницы']=NT*S.htl;
+  const field=L['Работа аудиторов']+L['Суточные']+L['Авто и топливо']+L['Гостиницы'];
+  L['Контрольные визиты']=field*S.ctrl/100;
+  L['Координатор']=AD*S.coH*S.coR;
+ }else{
+  L['Аутсорс-команда']=S.agN*S.agF*eur;
+  L['Контрольные визиты']=L['Аутсорс-команда']*S.ctrl/100;
+  L['Координатор']=S.agN*2*S.coR;
+ }
+ L['Обработка в офисе']=P*aproc()/60*S.ofR;
+ const eh=(S.setup+S.rep)*Math.min(1,Math.max(0.35,Math.sqrt(P/300)))+S.rep1k*P/1000;
+ L['Эксперты']=eh*S.exR*eur;
+ L['Приложение и прочее']=+S.tech;
+ const cost0=Object.values(L).reduce((a,b)=>a+b,0),ovh=cost0*S.ovh/100,cost=cost0+ovh;
+ const buy=S.blk.includes('mystery')?P*S.buy:0,price=cost*(1+S.mrg/100)+buy,vat=price*(+S.vat)/100;
+ const aud=S.exe==='own'?Math.max(1,Math.ceil(AD/S.dl)):S.agN;
+ const bud=S.agV*S.agS/(100-S.agS),vis=Math.max(1,Math.ceil(AM/bud-0.05)),ppd=S.agR/vis,agDays=P/(Math.max(1,S.agN)*ppd),agNeed=Math.max(1,Math.ceil(P/(ppd*S.dl)));
+ return {buy,P0f:full,bud,vis,ppd,agDays,agNeed,rows,P,AD,KM,NT,L,eh,cost0,ovh,cost,price,vat,total:price+vat,aud};
+}
+function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей'}
+function render(){
+ aggregate();renderScope();
+ const R=calc();
+ const full=Math.round(R.P0f);const pinfo=S.cov==='cl'?`Аудит базы клиента (${fm(S.clN)} точек${S.smp<100?', выборка '+S.smp+'%':''}): ${fm(R.P)} точек. Для сравнения, весь рынок по фильтрам: ${fm(full)} точек. Дни и км распределены по районам пропорционально рынку.`
+  :S.cov==='clp'?`База клиента ${fm(S.clN)} + ${S.potP}% из ${fm(Math.max(0,full-S.clN))} точек рынка вне его базы ${S.smp<100?', выборка '+S.smp+'%':''} = ${fm(R.P)} точек (весь рынок по фильтрам: ${fm(full)}).`
+  :S.man?`Ручной объём: ${fm(R.P)} точек (дни и км пересчитаны пропорционально базе).`:`В базе по фильтрам: ${fm(Math.round(R.P/(S.smp/100)))} точек, в аудит идёт ${fm(R.P)} (${S.smp}%).`;
+ $('pinfo').textContent=pinfo;
+ if(CL){renderClient(R);save();return}
+ $('tLbl').textContent='Цена для клиента'+(+S.vat?' с НДС':', без НДС');
+ $('tot').textContent=money(R.total);
+ $('tSub').textContent=R.P?`${money(R.total/R.P)} за точку · себестоимость ${money(R.cost)}`:'Выберите районы и каналы';
+ const k=S.exe==='own'?[[fm(R.P),'точек'],[fm(R.AD,1),'человеко-дней'],[fm(R.aud),'аудиторов на срок '+S.dl+' дн.'],[fm(Math.round(R.KM)),'км, ночёвок '+fm(R.NT)]]
+  :[[fm(R.P),'точек'],[fm(R.aud),'исполнителей'],[fm(Math.ceil(R.agDays)),'рабочих дней на проект'],[fm(R.ppd,1),'точек в день на исполнителя']];
+ $('kp').innerHTML=k.map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+ const ent=Object.entries(R.L).filter(e=>e[1]>0.5).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...ent.map(e=>e[1]));
+ $('bars').innerHTML=ent.map(([n,v])=>`<div class="r"><span>${esc(n)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="v">${money(v)}</span></div>`).join('');
+ $('tls').innerHTML=[['Прямые затраты',R.cost0],['Накладные '+S.ovh+'%',R.ovh],['Себестоимость',R.cost],['Маржа '+S.mrg+'%',R.price-R.buy-R.cost]].concat(R.buy?[['Закупка товара по чекам',R.buy]]:[]).concat([['Цена без НДС',R.price]]).concat(+S.vat?[['НДС 20%',R.vat],['Итого с НДС',R.total]]:[])
+  .map((x,i,a)=>`<div class="tl${i===a.length-1?' s':''}"><span>${esc(x[0])}</span><b>${money(x[1])}</b></div>`).join('');
+ const w=[];if(S.exe==='own'&&R.rows.some(r=>r.t>S.ovT))w.push('Часть районов дальше порога ночёвки: считаются поездки по '+S.trip+' дн. с гостиницей.');
+ if(S.exe==='ag'&&R.vis>1)w.push(`Блоки аудита (${fm(amin(),1)} мин) не помещаются в ${S.agS}% визита (${fm(R.bud,1)} мин): одна точка займёт ${R.vis} ${R.vis<5?"визита":"визитов"}. Уберите блоки или дайте аудит на выборку.`);
+ if(S.exe==='ag'&&R.agDays>S.dl)w.push(`${S.agN} исполнителей закончат за ${fm(Math.ceil(R.agDays))} раб. дн. Чтобы уложиться в ${S.dl}, нужно ${R.agNeed} исполнителей.`);
+ if(S.exe==='own'&&R.aud>1)w.push(`Чтобы уложиться в ${S.dl} раб. дн., нужно ${R.aud} аудиторов параллельно.`);
+ $('wn').innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
+ const rs=R.rows.slice().sort((a,b)=>b.P-a.P);
+ $('tbl').innerHTML=S.exe==='own'?`<tr><th>Район</th><th>Точек</th><th>Сёл</th><th>Дней</th><th>Км</th><th>Ночёвок</th><th>До района, км</th></tr>`+rs.map(r=>`<tr><td>${esc(r.n)}</td><td>${fm(Math.round(r.P))}</td><td>${fm(Math.round(r.V))}</td><td>${fm(r.days,1)}</td><td>${fm(Math.round(r.km))}</td><td>${fm(r.nights)}</td><td>${fm(Math.round(r.C))}</td></tr>`).join('')
+  :`<tr><th>Район</th><th>Точек</th></tr>`+rs.map(r=>`<tr><td>${esc(r.n)}</td><td>${fm(Math.round(r.P))}</td></tr>`).join('');
+ const a=S.aud==='own'?'Свой набор блоков':AUD[S.aud].n;
+ const reg=S.reg.length===4?'вся страна':(S.reg.join(', ')||'выбранные районы');
+ $('txt').textContent=[`Смета: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()} (${S.fmt.length} форматов); ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
+  `Объём: ${fm(R.P)} точек, ${fm(amin(),1)} мин в точке.`,`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
+  S.exe==='own'?`Поле: ${fm(R.AD,1)} человеко-дней, ${R.aud} аудитор(ов) на ${S.dl} раб. дн., ${fm(Math.round(R.KM))} км, ночёвок ${fm(R.NT)}.`:`Поле: аутсорс-команда, ${S.agN} исполнителей по ${fm(R.P/Math.max(1,S.agN))} точек, аудит ${S.agS}% времени в точке (${fm(Math.min(amin(),R.bud),1)} мин к визиту), ${fm(R.ppd,1)} точек в день, срок около ${fm(Math.ceil(R.agDays))} раб. дн.`,
+  `Эксперты: ${fm(R.eh,0)} ч (подготовка, анализ, отчёт).`,'',
+  ...ent.map(([n,v])=>`${n}: ${money(v)}`),
+  `Накладные ${S.ovh}%: ${money(R.ovh)}`,`Себестоимость: ${money(R.cost)}`,...(R.buy?[`Закупка товара по чекам: ${money(R.buy)}`]:[]),`Цена без НДС: ${money(R.price)}`,...(+S.vat?[`НДС 20%: ${money(R.vat)}`,`Итого с НДС: ${money(R.total)}`]:[]),
+  R.P?`За точку: ${money(R.total/R.P)}`:'',`Курс: ${S.eur} лей за 1 €.`].join('\n');
+ save();
+}
+function covT(){return S.cov==='cl'?'; охват: база клиента ('+fm(S.clN)+' точек)'+(S.smp<100?', выборка '+S.smp+'%':''):S.cov==='clp'?'; охват: база клиента ('+fm(S.clN)+') + '+S.potP+'% точек рынка вне базы'+(S.smp<100?', выборка '+S.smp+'%':''):(S.smp<100&&!S.man?'; выборка '+S.smp+'%':'')}
+function renderClient(R){
+ const vat=R.price*0.2,G=[['Полевые работы',['Работа аудиторов','Суточные','Контрольные визиты','Координатор','Аутсорс-команда']],['Транспорт и проживание',['Авто и топливо','Гостиницы']],['Обработка данных',['Обработка в офисе']],['Аналитика и отчёт',['Эксперты']],['Приложение и прочее',['Приложение и прочее']]]
+  .map(([n,ks])=>[n,ks.reduce((a,k)=>a+(R.L[k]||0),0)]).concat([['Закупка товара по чекам',R.buy]]).filter(x=>x[1]>0.5),mx=Math.max(1,...G.map(x=>x[1]));
+ const fd=Math.ceil(R.AD/Math.max(1,R.aud));
+ $('tLbl').textContent='Стоимость проекта без НДС';$('tot').textContent=money(R.price);
+ $('tSub').textContent=R.P?`С НДС 20%: ${money(R.price+vat)} · за точку ${money(R.price/R.P)} без НДС`:'Выберите районы и форматы';
+ $('kp').innerHTML=[[fm(R.P),'точек'],[fm(amin(),0)+' мин','в одной точке'],[fm(R.aud),'аудиторов в поле'],[fm(fd),'рабочих дней поля']].map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+ $('bars').innerHTML=G.map(([n,v])=>`<div class="r"><span>${esc(n)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="v">${money(v)}</span></div>`).join('');
+ $('tls').innerHTML=[['Без НДС',R.price],['НДС 20%',vat],['Итого с НДС',R.price+vat]].map((x,i)=>`<div class="tl${i===2?' s':''}"><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('');
+ $('wn').innerHTML='';
+ const rs=R.rows.slice().sort((a,b)=>b.P-a.P);
+ $('tbl').innerHTML=`<tr><th>Район</th><th>Точек</th><th>Человеко-дней</th></tr>`+rs.map(r=>`<tr><td>${esc(r.n)}</td><td>${fm(Math.round(r.P))}</td><td>${fm(r.days,1)}</td></tr>`).join('');
+ const a=S.aud==='own'?'Свой набор блоков':AUD[S.aud].n,reg=S.reg.length===4?'вся страна':(S.reg.join(', ')||'выбранные районы');
+ $('txt').textContent=[`Полевой аудит: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()}; ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
+  `Объём: ${fm(R.P)} точек, около ${fm(amin(),0)} мин в точке.`,`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
+  `Поле: ${R.aud} аудитор(ов), около ${fm(fd)} рабочих дней.`,'',...G.map(([n,v])=>`${n}: ${money(v)}`),'',
+  `Стоимость без НДС: ${money(R.price)}`,`НДС 20%: ${money(vat)}`,`Итого с НДС: ${money(R.price+vat)}`,R.P?`За точку без НДС: ${money(R.price/R.P)}`:'',
+  S.cur==='EUR'?`Курс: ${S.eur} лей за 1 €.`:'','Расчёт предварительный, точный объём и состав согласуем до начала работ.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+}
+function bind(){
+ document.addEventListener('click',e=>{const b=e.target.closest('button.chip');if(!b)return;const p=b.parentElement.id,v=b.dataset.v;
+  if(p==='reg'){if(v==='_all')S.reg=Object.keys(REG);else if(v==='_none')S.reg=[];else S.reg=S.reg.includes(v)?S.reg.filter(x=>x!==v):S.reg.concat(v);S.dist=distOfReg(S.reg)}
+  else if(p==='typ'){const i=+v;S.typ=S.typ.includes(i)?S.typ.filter(x=>x!==i):S.typ.concat(i)}
+  else if(p==='prof'){if(v==='own')return;
+   if(v==='all')S.profs=['all'];else{S.profs=S.profs.filter(k=>k!=='all');S.profs=S.profs.includes(v)?S.profs.filter(k=>k!==v):S.profs.concat(v);if(!S.profs.length)S.profs=['all']}
+   S.edit=false;S.fmt=profFmt(S.profs)}
+  else if(b.parentElement.dataset.ch){const c=b.parentElement.dataset.ch,cf=F.filter(f=>f[2]===c).map(f=>f[0]);
+   if(v==='_all')S.fmt=[...new Set(S.fmt.concat(cf))];else if(v==='_none')S.fmt=S.fmt.filter(x=>!cf.includes(x));else S.fmt=S.fmt.includes(v)?S.fmt.filter(x=>x!==v):S.fmt.concat(v);S.edit=true}
+  else if(p==='tts'||p==='pls'){const k=p==='tts'?'tt':'pl',i=+v;S[k]=S[k].includes(i)?S[k].filter(x=>x!==i):S[k].concat(i)}
+  else if(p==='sts')S.st=v;
+  else if(p==='cov')S.cov=v;
+  else if(p==='who'){S.who=v;const w=WHO[v],a=AUD[w.aud];Object.assign(S,{aud:w.aud,pre:w.aud,cov:w.cov,smp:w.smp,man:'',ctrl:a.ctrl,setup:a.setup,rep:a.rep,rep1k:a.rep1k});S.blk=a.b.split(' ');sanitize();fillInputs()}
+  else if(p==='aud'){S.aud=v;if(AUD[v])S.pre=v;if(AUD[v]){const a=AUD[v];Object.assign(S,{ctrl:a.ctrl,setup:a.setup,rep:a.rep,rep1k:a.rep1k});S.blk=a.b.split(' ')}sanitize();fillInputs()}
+  else if(b.parentElement.dataset.bg){const x=BL.find(q=>q[0]===v);if(x&&!x[5]&&!why(v)){S.blk=S.blk.includes(v)?S.blk.filter(q=>q!==v):S.blk.concat(v);S.aud='own';sanitize()}}
+  else if(p==='exe')S.exe=v;
+  else if(p==='cur')S.cur=v;
+  render()});
+ $('dist').addEventListener('change',e=>{const d=e.target.dataset.d;if(!d)return;S.dist=e.target.checked?S.dist.concat(d):S.dist.filter(x=>x!==d);render()});
+ document.addEventListener('input',e=>{const id=e.target.id;
+  if(NUM.includes(id)){const v=parseFloat(e.target.value);if(isNaN(v))return;S[id]=v;if(id==='smp')$('smpv').textContent=v+'%'}
+  else if(id==='man')S.man=e.target.value;
+  else if(['base','pay','vat'].includes(id))S[id]=e.target.value;else return;
+  render()});
+ $('rst').addEventListener('click',()=>{const keep={who:S.who,reg:S.reg,dist:S.dist,typ:S.typ,profs:S.profs,edit:S.edit,fmt:S.fmt,tt:S.tt,pl:S.pl,st:S.st,aud:S.aud,blk:S.blk,sku:S.sku,cat:S.cat,exe:S.exe,cur:S.cur,smp:S.smp,man:S.man};S=Object.assign({},DEF,AUD[S.aud]||AUD.srez,keep);fillInputs();render()});
+ $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('cpm').textContent='Скопировано'}catch(e){$('cpm').textContent='Не удалось: выделите текст ниже и скопируйте'}});
+}
+if(CL){document.body.classList.add('client');$('h2o').textContent='Срок';$('h2p').textContent='Ваш продукт';$('hp').textContent='Выберите, кто вы, ваш продукт, территорию и состав аудита: калькулятор подберёт подходящие точки, оценит объём работ и покажет стоимость проекта с НДС и без.';$('tLbl').textContent='';}
+fetch('data.json').then(r=>r.json()).then(j=>{F=j.f;TT=j.tt;PL=j.pl;D=j.d;PT=j.p;load();fillInputs();bind();render();$('load').remove();$('app').classList.remove('hide')})
+ .catch(e=>{$('load').textContent='Не удалось загрузить данные: '+e.message});
+}
+</script>
+</body>
+</html>
