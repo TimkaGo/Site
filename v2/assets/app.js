@@ -68,3 +68,15 @@ if(pn&&pv){
 
 // mobile menu
 (function(){var b=document.getElementById('mb'),n=document.querySelector('nav');if(b&&n)b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)})})();
+
+// TEMP palette switcher (remove after choice)
+(function(){var b=document.getElementById('palb'),p=document.getElementById('palp');if(!b||!p)return;
+var L=[['1',T('Сапфир и коралл','Sapphire & coral','Safir și coral'),'#0f2a5c','#ff6a4d'],['2',T('Изумруд и лайм','Emerald & lime','Smarald și lime'),'#0b4a3f','#c8f560'],['3',T('Графит и мандарин','Graphite & tangerine','Grafit și mandarină'),'#17171a','#ff7a1a'],['4',T('Белый и синий','White & blue','Alb și albastru'),'#ffffff','#1f4fd6'],['5',T('Белый и золотой','White & gold','Alb și auriu'),'#ffffff','#a87a1f'],['6',T('Белый и оранжевый','White & orange','Alb și portocaliu'),'#ffffff','#e8590c']];
+p.innerHTML='<b>'+T('Цветовая схема (временно)','Colour scheme (temporary)','Schemă de culori (temporar)')+'</b>'+L.map(function(x){return '<button type="button" data-p="'+x[0]+'" aria-pressed="false"><i style="background:linear-gradient(135deg,'+x[2]+' 50%,'+x[3]+' 50%)"></i>'+x[1]+'</button>'}).join('');
+function mark(){var v=document.documentElement.dataset.v;p.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.p===v)})}
+function close(){p.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))});
+p.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;e.stopPropagation();document.documentElement.dataset.v=x.dataset.p;try{localStorage.setItem('v2pal',x.dataset.p)}catch(_){}mark();try{relayout()}catch(_){}});
+document.addEventListener('click',function(e){if(!p.hidden&&!p.contains(e.target))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden){close();b.focus()}});
+mark()})();

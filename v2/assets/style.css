@@ -192,6 +192,21 @@ nav .links a[aria-current=page]{color:var(--acc);opacity:1}
 @media(max-width:980px){.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}.svc{grid-template-columns:minmax(0,1fr)}.princ{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.dirs,.cols,.teamt{grid-template-columns:minmax(0,1fr)}.ctab,.phead{grid-template-columns:minmax(0,1fr)}.bigic{display:none}}
 
+
+/* TEMP palette switcher (remove after choice) */
+.palw{position:relative;flex-shrink:0;display:flex;align-items:center}
+.palb{width:30px;height:30px;border-radius:50%;border:2px solid color-mix(in srgb,var(--on) 45%,transparent);padding:0;cursor:pointer;background:linear-gradient(135deg,var(--deep) 50%,var(--acc) 50%);display:block}
+.palb:hover{border-color:var(--on)}.palb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.palp{position:absolute;right:0;top:calc(100% + 10px);z-index:30;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 14px 34px -12px rgba(0,0,0,.4);display:grid;gap:2px;width:250px;font:500 14px/1.3 Inter,sans-serif}
+.palp[hidden]{display:none}
+.palp b{font-size:12px;color:var(--mute);font-weight:600;padding:4px 8px 6px;text-transform:uppercase;letter-spacing:.04em}
+.palp button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:8px;color:inherit;font:inherit;cursor:pointer}
+.palp button:hover{background:var(--soft)}.palp button[aria-pressed=true]{background:var(--soft);font-weight:700}
+.palp button i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.35)}
+.mk2 text{fill:var(--on)}
+:root:not([data-v="2"]) a.wcard .more{border-color:var(--ink);color:var(--ink)}
+:root:not([data-v="2"]) .dir:hover .more,:root:not([data-v="2"]) a.wcard:hover .more{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:760px){.palp{right:-60px}}
 :root[data-v="2"] .dir:hover .more,:root[data-v="2"] a.wcard:hover .more{background:#0b4a3f;color:#fff;border-color:#0b4a3f}
 .experts a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;background:var(--bg);color:inherit;text-decoration:none;transition:border-color .15s,background .15s}.experts a::after{content:' →';opacity:.5}.experts a:hover{border-color:var(--deep,#0b4a3f);background:#e3f6ee}
 .mini.fbig{grid-template-columns:240px minmax(0,1fr);gap:24px;padding:0;overflow:hidden;align-items:end;background:#fff}.mini.fbig img{width:240px;height:300px;border-radius:0;object-fit:cover;object-position:center top}.mini.fbig>div{padding:22px 22px 26px 0;align-self:center}.mini.fbig h3{font-size:22px}@media(max-width:620px){.mini.fbig{grid-template-columns:minmax(0,1fr)}.mini.fbig img{width:100%;height:auto;aspect-ratio:4/5}.mini.fbig>div{padding:0 20px 22px}}
