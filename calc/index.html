@@ -380,7 +380,7 @@ function calc(){
   else{const eff=Math.max(W-2*t,60);days=T/eff;kmT=days*2*C+kmL}
   rows.push({n:d.n,P,days,km:kmT,nights,trips,V,C,t});P0+=P}
  // a target above the market count (client base bigger than our base) scales up proportionally
- if(tgt>P0+0.5&&P0>0){const k=tgt/P0;rows.forEach(r=>{r.P*=k;r.days*=k;r.km*=k;r.nights=Math.round(r.nights*k)});P0=man}
+ if(tgt>P0+0.5&&P0>0){const k=tgt/P0;rows.forEach(r=>{r.P*=k;r.days*=k;r.km*=k;r.nights=Math.round(r.nights*k)});P0=tgt}
  const P=Math.round(P0),AD=Math.ceil(rows.reduce((a,r)=>a+r.days,0)*2)/2,KM=rows.reduce((a,r)=>a+r.km,0),NT=rows.reduce((a,r)=>a+r.nights,0);
  const eur=S.eur,L={};
  if(S.exe==='own'){
@@ -413,7 +413,7 @@ function render(){
  const full=Math.round(R.P0f);const pinfo=S.cov==='cl'?`Аудит базы клиента (${fm(S.clN)} точек${S.smp<100?', выборка '+S.smp+'%':''}): ${fm(R.P)} точек. Для сравнения, весь рынок по фильтрам: ${fm(full)} точек. Дни и км распределены по районам пропорционально рынку.`
   :S.cov==='clp'?`База клиента ${fm(S.clN)} + ${S.potP}% из ${fm(Math.max(0,full-S.clN))} точек рынка вне его базы ${S.smp<100?', выборка '+S.smp+'%':''} = ${fm(R.P)} точек (весь рынок по фильтрам: ${fm(full)}).`
   :S.man?`Ручной объём: ${fm(R.P)} точек (дни и км пересчитаны пропорционально базе).`:`В базе по фильтрам: ${fm(Math.round(R.P/(S.smp/100)))} точек, в аудит идёт ${fm(R.P)} (${S.smp}%).`;
- $('pinfo').textContent=pinfo;
+ $('pinfo').textContent=pinfo+(S.cov!=='all'&&S.clN>full?` Внимание: база клиента (${fm(S.clN)}) больше, чем точек рынка в выбранных районах и форматах (${fm(full)}). Проверьте районы и направления: объём растянут на выбранную территорию.`:'');
  if(CL){renderClient(R);save();return}
  $('tLbl').textContent='Цена для клиента'+(+S.vat?' с НДС':', без НДС');
  $('tot').textContent=money(R.total);
