@@ -116,7 +116,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <h3>Охват</h3>
 <div class="row" id="cov"></div>
 <div class="grid" style="margin-top:10px" id="covIn">
-<label class="f">Активная база клиента, точек<input type="number" id="clN" min="1"></label>
+<label class="f">Активная база клиента в выбранных районах, точек<input type="number" id="clN" min="1"></label>
 <label class="f" id="fPot">Плюс точки рынка вне базы клиента, %<input type="number" id="potP" min="0" max="100"></label>
 </div>
 <div class="grid" style="margin-top:14px" id="smpIn">
@@ -357,7 +357,8 @@ function calc(){
  const AM=amin(),W=S.hrs*60;
  let full=0;D.forEach((d,di)=>{if(S.dist.includes(d.n))full+=AGG.byD[di]});
  let tgt=0;const man=parseFloat(S.man);
- if(S.cov==='cl')tgt=S.clN*S.smp/100;else if(S.cov==='clp')tgt=(S.clN+S.potP/100*Math.max(0,full-S.clN))*S.smp/100;else if(man>0)tgt=man;
+ const cl=Math.min(S.clN,full);
+ if(S.cov==='cl')tgt=cl*S.smp/100;else if(S.cov==='clp')tgt=(cl+S.potP/100*Math.max(0,full-cl))*S.smp/100;else if(man>0)tgt=man;
  const f=tgt?Math.min(1,tgt/Math.max(1,full)):S.smp/100;
  // ride-along with a sales rep: the auditor goes in the rep's car along the rep's route
  const ride=S.blk.includes('rep');
@@ -410,10 +411,10 @@ function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей'}
 function render(){
  aggregate();renderScope();
  const R=calc();
- const full=Math.round(R.P0f);const pinfo=S.cov==='cl'?`Аудит базы клиента (${fm(S.clN)} точек${S.smp<100?', выборка '+S.smp+'%':''}): ${fm(R.P)} точек. Для сравнения, весь рынок по фильтрам: ${fm(full)} точек. Дни и км распределены по районам пропорционально рынку.`
-  :S.cov==='clp'?`База клиента ${fm(S.clN)} + ${S.potP}% из ${fm(Math.max(0,full-S.clN))} точек рынка вне его базы ${S.smp<100?', выборка '+S.smp+'%':''} = ${fm(R.P)} точек (весь рынок по фильтрам: ${fm(full)}).`
+ const full=Math.round(R.P0f);const pinfo=S.cov==='cl'?`Аудит базы клиента (${fm(Math.min(S.clN,full))} точек${S.smp<100?', выборка '+S.smp+'%':''}): ${fm(R.P)} точек. Для сравнения, весь рынок по фильтрам: ${fm(full)} точек. Дни и км распределены по районам пропорционально рынку.`
+  :S.cov==='clp'?`База клиента ${fm(Math.min(S.clN,full))} + ${S.potP}% из ${fm(Math.max(0,full-S.clN))} точек рынка вне его базы ${S.smp<100?', выборка '+S.smp+'%':''} = ${fm(R.P)} точек (весь рынок по фильтрам: ${fm(full)}).`
   :S.man?`Ручной объём: ${fm(R.P)} точек (дни и км пересчитаны пропорционально базе).`:`В базе по фильтрам: ${fm(Math.round(R.P/(S.smp/100)))} точек, в аудит идёт ${fm(R.P)} (${S.smp}%).`;
- $('pinfo').textContent=pinfo+(S.cov!=='all'&&S.clN>full?` Внимание: база клиента (${fm(S.clN)}) больше, чем точек рынка в выбранных районах и форматах (${fm(full)}). Проверьте районы и направления: объём растянут на выбранную территорию.`:'');
+ $('pinfo').textContent=pinfo+(S.cov!=='all'&&S.clN>full?` Внимание: база клиента (${fm(S.clN)}) больше, чем точек рынка в выбранных районах и форматах (${fm(full)}). Укажите базу клиента только в этих районах; пока взято ${fm(full)}.`:'');
  if(CL){renderClient(R);save();return}
  $('tLbl').textContent='Цена для клиента'+(+S.vat?' с НДС':', без НДС');
  $('tot').textContent=money(R.total);
