@@ -273,20 +273,20 @@ const WHO={
  own:{n:'Собственник / инвестор',d:'Независимый взгляд на работу торговой команды и сервис в точке. По умолчанию: Store Check с ТП по базе компании, выборка 10%.',aud:'sctp',cov:'cl',smp:10,rec:['sctp','ms','scd']}};
 const TYP=['Мун. Кишинёв/Бельцы','Города','Сёла'];
 const AUD={
- srez:{n:'Срез территории',d:'Перепись точек: статус, формат и юрлицо, фото фасада, новые точки.',b:'status gps format newpt ph_fac client trip comment',ctrl:5,setup:6,rep:6,rep1k:2},
- scd:{n:'Store Check «всухую»',d:'Аудитор сам: полка, наличие по матрице, цены, доля полки, POS, оборудование, конкуренты.',b:'status gps format ph_fac ph_shelf check matrix price share pos equip survey compet trip report comment',ctrl:10,setup:12,rep:8,rep1k:10},
- sctp:{n:'Store Check с ТП',d:'Выезд с торговым представителем: его визит, заказ, долг, маршрут, Call и Strike Rate.',b:'status gps ph_fac ph_shelf check matrix price pos rep order debt routechk kpi tasks trip report comment',ctrl:0,setup:10,rep:8,rep1k:10},
- ms:{n:'Тайный покупатель',d:'Сценарий покупки без раскрытия аудитора, цены и наличие, отчёт после визита.',b:'status gps ph_fac matrix price compet mystery report comment',ctrl:0,setup:6,rep:4,rep1k:12}};
+ srez:{n:'Срез территории',d:'Перепись точек: статус, формат и юрлицо, фото фасада, новые точки.',b:'status gps format newpt size ph_fac client trip comment',ctrl:5,setup:6,rep:6,rep1k:2},
+ scd:{n:'Store Check «всухую»',d:'Аудитор сам: полка, наличие по матрице, цены, доля полки, POS, оборудование, конкуренты.',b:'status gps format size ph_fac ph_shelf check matrix price share pos equip survey compet trip report comment',ctrl:10,setup:12,rep:8,rep1k:10},
+ sctp:{n:'Store Check с ТП',d:'Выезд с торговым представителем: его визит, заказ, долг, маршрут, Call и Strike Rate.',b:'status gps size ph_fac ph_shelf check matrix price pos rep order debt routechk kpi tasks trip report comment',ctrl:0,setup:10,rep:8,rep1k:10},
+ ms:{n:'Тайный покупатель',d:'Сценарий покупки без раскрытия аудитора, цены и наличие, отчёт после визита.',b:'status gps size ph_fac matrix price compet mystery report comment',ctrl:0,setup:6,rep:4,rep1k:12}};
 // blocks as in the audit app: [key, name, min in point, office min, per: ''|'sku'|'cat']
 const BLK=[
- ['Точка',[['base','Вход, поиск точки, представление',2,0,'',1],['status','Статус точки',0.5,0],['gps','GPS и радиус',0,0],['format','Формат, категория, юрлицо и IDNO',1.5,0.5],['newpt','Новые точки рядом',0.5,0.2]]],
+ ['Точка',[['base','Вход, поиск точки, представление',2,0,'',1],['status','Статус точки',0.5,0],['gps','GPS и радиус',0,0],['format','Формат, категория, юрлицо и IDNO',1.5,0.5],['newpt','Новые точки рядом',0.5,0.2],['size','Торговая площадь или места (где нет данных)',0.5,0.1]]],
  ['Фото',[['ph_fac','Фото фасада',0.5,0.2],['ph_shelf','Фото полки',1,0.4,'cat']]],
  ['Store Check',[['check','Чек-лист с баллами',3,0.3],['matrix','Наличие и OOS по матрице',0.2,0.03,'sku'],['price','Цены и промо',0.3,0.05,'sku'],['share','Доля полки и место',3,0.8,'cat'],['pos','POS-материалы',1.5,0.3],['equip','Оборудование',0.5,0.3],['survey','Мнение продавца (в части точек)',0,0.5],['compet','Конкуренты в точке',2,0.3]]],
  ['Аудит ТП (выезд с ТП)',[['rep','Чек-лист визита ТП',15,1],['order','Заказ: план и факт',1,0.2],['debt','Актуализация дебиторки',2,0.3],['routechk','Сверка маршрута ТП',0,0.2],['kpi','Call Rate и Strike Rate',0,0.1],['tasks','Задачи по точке',0,0]]],
  ['Режимы',[['mystery','Тайный покупатель: сценарий и отчёт',15,2],['revisit','Повторный аудит, сравнение',0,0.3],['client','Клиент компании?',0.3,0],['trip','Длина дневного маршрута',0,0],['report','Отчёт клиенту одной кнопкой',0,0]]],
  ['Общее',[['comment','Комментарий',0.5,0.1]]]];
 const BL=BLK.flatMap(g=>g[1]);
-const MYST_OK=new Set('base status gps ph_fac matrix price pos compet mystery revisit report trip comment'.split(' '));
+const MYST_OK=new Set('base status gps size ph_fac matrix price pos compet mystery revisit report trip comment'.split(' '));
 const OWN_ONLY=new Set('mystery rep order debt routechk kpi tasks'.split(' '));
 const bname=k=>(BL.find(b=>b[0]===k)||[k,k])[1];
 function why(k){if(S.blk.includes(k))return '';
@@ -299,7 +299,7 @@ const SZ_L=new Set('R01 R02 W01 W02'.split(' ')),SZ_S=new Set('F01 R04 R12 R13 R
 function szOf(f,ty){if(SZ_L.has(f))return 2;if(SZ_S.has(f)||'HIS'.includes(f[0])||(ty===2&&SZ_V.has(f)))return 0;return 1}
 function skuMix(){const n=[0,0,0];if(AGG&&AGG.szD)D.forEach((d,di)=>{if(S.dist.includes(d.n))for(let k=0;k<3;k++)n[k]+=AGG.szD[di][k]});return n}
 function skuEff(){const n=skuMix(),t=n[0]+n[1]+n[2],c=[S.skS,S.skM,S.skL].map(x=>Math.min(S.sku,Math.max(0,x)));return t?(n[0]*c[0]+n[1]*c[1]+n[2]*c[2])/t:c[1]}
-function bmult(b){return b[4]==='sku'?skuEff():b[4]==='cat'?S.cat:b[0]==='survey'?Math.min(100,Math.max(0,S.svP))/100:1}
+function bmult(b){return b[4]==='sku'?skuEff():b[4]==='cat'?S.cat:b[0]==='survey'?Math.min(100,Math.max(0,S.svP))/100:b[0]==='size'?0.95:1}
 function amin(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[2]*bmult(b):0),0)}
 function aproc(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[3]*bmult(b):0),0)}
 const BASES={b:{n:'Бельцы',lat:47.7615,lon:27.929,d:'mun. Bălți'},c:{n:'Кишинёв',lat:47.0105,lon:28.8638,d:'mun. Chișinău'}};
