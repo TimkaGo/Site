@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приложение аудита: схема и настройки</title>
+<meta name="claude:search" content="Схема мобильного приложения полевого аудита торговых точек: блок-схема от настроек в таблице до отчёта клиенту, поэтапный процесс настройки аудита и интерактивный конструктор, где галочки включают и выключают блоки на экране телефона, а переключатель меняет цветовую схему приложения. Похоже на конструктор форм или панель настроек модулей.">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Overpass:wght@400;600;800&family=Manrope:wght@400;700;800&family=IBM+Plex+Sans:wght@400;600;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий план для двух партнёров, спокойно и по делу
+   IDEA: карта-схема и пульт настройки, как легенда на полях карты
+   PICTURE: живой телефон с блоками, который меняется от галочек
+   COLOUR and TYPE: как на сайте: белый, мята #eff7f3, изумруд #0b4a3f, лайм #c8f560; Onest
+   LAYOUT: схема сверху на всю ширину, ниже пульт слева и телефон справа, затем этапы */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1513);--card:light-dark(#ffffff,#10201c);--ink:light-dark(#0b2e27,#e6efeb);--mute:light-dark(#4f6b63,#93aaa3);--line:light-dark(#d8e8e1,#1f3a33);--sea:light-dark(#eff7f3,#0f1d1a);--acc:light-dark(#0b4a3f,#5fd3b0);--brn:light-dark(#0f5e50,#c8f560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 10px;max-width:70ch}.m{color:var(--mute);font-size:14px}
+.sea{background:var(--sea)}
+/* схема */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin-top:22px;position:relative}
+.node{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:14px;position:relative}
+.node b{display:block;font-size:17px;line-height:1.2;margin-bottom:6px}
+.node ul{margin:0;padding-left:18px;font-size:14px}
+.node .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--brn);margin-bottom:4px}
+.node:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:20px;height:2px;background:var(--acc)}
+.node:not(:last-child)::before{content:"";position:absolute;right:-26px;top:calc(50% - 5px);border:6px solid transparent;border-left:8px solid var(--acc)}
+.node.core{border-color:var(--acc);border-width:2.5px}
+.loop{margin-top:16px;font-size:14px;border-top:2px dashed var(--acc);padding-top:8px;color:var(--mute)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr);gap:26px}.node:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-22px;width:2px;height:18px}.node:not(:last-child)::before{right:auto;left:calc(50% - 5px);top:auto;bottom:-26px;border:6px solid transparent;border-top:8px solid var(--acc)}}
+/* конструктор */
+.cfg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;margin-top:20px;align-items:start}
+@media(max-width:860px){.cfg{grid-template-columns:minmax(0,1fr)}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.presets button,.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 15px Onest,sans-serif;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grp{margin-bottom:14px}.grp>h3{color:var(--brn);font-size:15px;margin-bottom:6px}
+.mod{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:6px;cursor:pointer}
+.mod input{width:22px;height:22px;accent-color:var(--acc);margin:0}
+.mod b{font-size:15px;display:block;line-height:1.25}.mod span{font-size:13px;color:var(--mute)}
+.mod select{font:14px Onest,sans-serif;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.mod.off{opacity:.55}
+.knob{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:15px}
+.knob input[type=range]{accent-color:var(--acc);width:180px}
+/* телефон */
+.phone{position:sticky;top:16px;width:min(340px,100%);margin:0 auto;border:10px solid var(--ink);border-radius:36px;background:var(--bg);height:640px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 40px -20px #13242e66}
+.ph-top{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.ph-top b{font-size:16px;display:block}.ph-top span{font-size:12px;color:var(--mute)}
+.ph-body{flex:1;overflow-y:auto;padding:10px 12px 70px}
+.blk{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media(prefers-reduced-motion:reduce){.blk{animation:none}}
+.blk h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.blk h4 em{font-style:normal;color:var(--acc);font-size:12px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips i{font-style:normal;border:1px solid var(--line);border-radius:12px;padding:2px 8px}
+.chips i.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ph2 i{height:54px;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-style:normal;color:var(--mute)}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.sc span:nth-child(even){display:flex;gap:3px}.sc u{text-decoration:none;width:22px;height:22px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:11px}
+.sc u.on{background:var(--ink);color:var(--bg)}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.pal button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 6px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Onest,sans-serif;cursor:pointer}
+.pal button[aria-pressed=true]{border-color:var(--ink);border-width:2.5px}
+.pal i{display:flex;border-radius:16px;overflow:hidden}.pal i b{width:14px;height:28px}
+.phone{--bg:var(--p-bg);--card:var(--p-card);--ink:var(--p-ink);--line:var(--p-line);--acc:var(--p-acc);--mute:var(--p-mute);font-family:var(--p-font,Overpass),system-ui,sans-serif}
+.phone .ph-top{background:var(--p-head);color:var(--p-headink)}.phone .ph-top span{color:inherit;opacity:.8}
+.save{margin:0 12px 12px;min-height:44px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+/* таблица настроек */
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+/* этапы */
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.steps li .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;margin-bottom:6px}
+.steps li .who{font-size:13px;color:var(--brn);font-weight:600}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:900px){.road{grid-template-columns:minmax(0,1fr)}}
+.road div{border-top:4px solid var(--acc);background:var(--card);padding:14px;border-radius:0 0 12px 12px}
+.road div:not(:first-child){border-top-color:var(--brn)}
+.road ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<section class="band sea"><div class="in">
+<h1>Одно приложение, разные аудиты: формат включается галочками</h1>
+<p>Код один на все аудиты. Под каждый аудит и клиента меняются только настройки в Google Таблице: какие блоки видит аудитор, какие вопросы, что обязательно. Ниже схема, конструктор как идея и порядок настройки.</p>
+<div class="flow">
+ <div class="node"><span class="tag">1. Настройки</span><b>Google Таблица клиента</b><ul><li>Шаблон аудита</li><li>Блоки: вкл/выкл</li><li>Вопросы и критерии</li><li>Пользователи и роли</li><li>Точки из Базы ТТ</li></ul></div>
+ <div class="node core"><span class="tag">2. Ядро</span><b>Приложение (Apps Script)</b><ul><li>Читает настройки</li><li>Собирает экран из включённых блоков</li><li>Проверяет обязательные поля, GPS</li><li>Защита от дублей</li></ul></div>
+ <div class="node"><span class="tag">3. Телефон</span><b>Аудитор в точке</b><ul><li>Вход по коду и PIN</li><li>Список и карта точек</li><li>Визит: блоки шаблона</li><li>Работа без связи, очередь</li></ul></div>
+ <div class="node"><span class="tag">4. Результаты</span><b>Листы и папка фото</b><ul><li>Визиты, ответы, фото</li><li>Новые точки</li><li>Флаги: вне радиуса, без GPS</li></ul></div>
+ <div class="node"><span class="tag">5. Итог</span><b>Приёмка и отчёт</b><ul><li>Проверка 5–10% точек</li><li>Сводка по аудиторам и оплата</li><li>Отчёт клиенту</li></ul></div>
+</div>
+<p class="loop">Обратная связь: принятые точки и новые магазины уходят в Базу ТТ (статус, координаты, «Уверенность категории»), а из неё берутся точки для следующего аудита.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Конструктор аудита (идея интерфейса)</h2>
+<p class="m">Выберите готовый шаблон или включайте блоки сами. Справа то, что увидит аудитор в точке, ниже строка настроек для таблицы. Это макет: данные никуда не отправляются.</p>
+<div class="presets" id="presets"></div>
+<h3>Цветовая схема приложения</h3>
+<div class="pal" id="pal"></div>
+<div class="cfg">
+ <div>
+  <div id="mods"></div>
+  <div class="knob"><label for="rad">Радиус GPS, м:</label><input type="range" id="rad" min="50" max="500" step="25"><b id="radv"></b></div>
+ </div>
+ <div class="phone" aria-label="Экран аудитора"><div class="ph-top"><b>Продукты «У Марии»</b><span>str. Bulgară, 72, Bălți · Магазин у дома</span></div><div class="ph-body" id="screen"></div><div class="save">Сохранить визит</div></div>
+</div>
+<h3 style="margin-top:26px">Так это ляжет в лист «Блоки» таблицы</h3>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Код блока</th><th>Блок</th><th>Включён</th><th>Обязательный</th><th>Кто заполняет</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:10px"><button class="btn" id="copy">Скопировать для таблицы</button> <span class="m" id="cmsg"></span></p>
+</div></section>
+
+<section class="band sea"><div class="in">
+<h2>Как настраиваем аудит под клиента: 8 шагов</h2>
+<ol class="steps">
+ <li><span class="n">1</span><h3>Копия таблицы-шаблона</h3><p>Новая таблица и папка фото под клиента. Ссылка на приложение своя.</p><span class="who">Мы, 10 минут</span></li>
+ <li><span class="n">2</span><h3>Выбор шаблона аудита</h3><p>Срез территории, Store Check «всухую» или с ТП. Шаблон заполняет лист «Блоки».</p><span class="who">Мы</span></li>
+ <li><span class="n">3</span><h3>Галочки блоков</h3><p>Включаем, выключаем, отмечаем обязательные. Радиус GPS и число фото.</p><span class="who">Мы с клиентом</span></li>
+ <li><span class="n">4</span><h3>Вопросы и критерии</h3><p>Лист «Вопросы»: блок, текст, критерии 3/2/1, вес. Матрица ассортимента и конкуренты для цен.</p><span class="who">Мы с клиентом</span></li>
+ <li><span class="n">5</span><h3>Точки и территории</h3><p>Выгрузка из Базы ТТ по районам или маршрутам клиента, с координатами.</p><span class="who">Скрипт из Базы ТТ</span></li>
+ <li><span class="n">6</span><h3>Пользователи</h3><p>Аудиторы или агенты: код, PIN, роль, закреплённые точки.</p><span class="who">Мы</span></li>
+ <li><span class="n">7</span><h3>Тест на 3–5 точках</h3><p>Проходим сами, сверяем листы результатов и сводку, правим настройки.</p><span class="who">Мы, 1 день</span></li>
+ <li><span class="n">8</span><h3>Старт, приёмка, отчёт</h3><p>Ссылка аудиторам, ежедневная проверка флагов, приёмка, отчёт клиенту.</p><span class="who">Мы</span></li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Этапы разработки</h2>
+<div class="road">
+ <div><h3>Этап 1. Ядро + срез территории</h3><ul><li>Вход, точки, визит, фото, GPS</li><li>Офлайн-очередь, без дублей</li><li>Лист «Блоки» с галочками</li><li>Сводка и оплата агентам</li></ul></div>
+ <div><h3>Этап 2. Store Check</h3><ul><li>Чек-лист 1–3 из листа «Вопросы»</li><li>Матрица ассортимента</li><li>Цены и промо, доля полки, POS</li><li>Оборудование, мнение продавца, конкуренты</li><li>Итог точки в %</li></ul></div>
+ <div><h3>Этап 3. Аудит ТП на маршруте</h3><ul><li>Заказ: план / факт дня в леях, причина «нет заказа»</li><li>Актуализация Д/З (только наши аудиторы)</li><li>Сверка маршрута ТП</li><li>Оценка ТП и итог дня</li><li>Задачи по точке</li><li>Выезд: старт, финиш, км</li></ul></div>
+ <div><h3>Этап 4. Панель настроек</h3><ul><li>Экран настроек как этот конструктор</li><li>Отчёт клиенту одним нажатием (опция, не в базовых шаблонах)</li><li>Повторный аудит, тайный покупатель, офлайн-карта</li><li>Обновление Базы ТТ из аудита</li></ul></div>
+</div>
+</div></section>
+
+<script>
+{
+const B=[
+ ['Точка',[
+  ['status','Статус точки','Работает / закрыта / не нашёл / другой бизнес','Аудитор',()=>chips(['Работает','Закрыта','Не нашёл','Другой бизнес'],0)],
+  ['gps','GPS и радиус','Координаты, расстояние до точки, флаг «вне радиуса»','Авто',()=>`<span>Точность 8 м · до точки ${R} м и ближе ✓</span>`],
+  ['format','Формат, категория, юрлицо','Канал, формат, класс, юрлицо и IDNO: уточняет Базу ТТ','Аудитор',()=>chips(['Магазин у дома','Супермаркет','Киоск','HoReCa'],0)],
+  ['newpt','Новая точка','Кнопка добавить магазин, которого нет в списке','Аудитор',()=>`<span>+ Добавить точку рядом</span>`]]],
+ ['Фото',[
+  ['ph_fac','Фото фасада','С вывеской; время, GPS и номер точки впечатаны в фото','Аудитор',()=>`<div class="ph2"><i>Фасад · 10:42 · TT-0153</i></div>`],
+  ['ph_shelf','Фото полки','Витрина или полка категории, с подсказкой как снимать','Аудитор',()=>`<div class="ph2"><i>Полка 1</i><i>Полка 2</i></div>`]]],
+ ['Store Check',[
+  ['check','Чек-лист с баллами','Вопросы 1–3 из листа «Вопросы»','Аудитор',()=>`<div class="sc">${['Выкладка по планограмме','Ценники на всех SKU','Чистота полки'].map((q,i)=>`<span>${q}</span><span>${[1,2,3].map(n=>`<u class="${n===3-i%2?'on':''}">${n}</u>`).join('')}</span>`).join('')}</div>`],
+  ['matrix','Наличие и OOS по матрице','Есть / нет / закончилась; короткие сроки годности','Аудитор',()=>chips(['SKU 1','SKU 2','SKU 3','SKU 4','SKU 5'],[0,1,3])+`<div class="m" style="margin-top:4px">На полке 3 из 5 · OOS 1 · срок &lt; 2 мес: SKU 4</div>`],
+  ['price','Цены и промо','Цена на полке, ценник, к рекомендованной; акции конкурентов','Аудитор',()=>`<div class="sc"><span>Наш бренд 0,5 л</span><span>89 лей</span><span>Конкурент А · акция −15%</span><span>82 лей</span></div>`],
+  ['share','Доля полки и место','Фейсинги наши / конкурентов, уровень полки, вторичная выкладка','Аудитор',()=>`<span>Наши 6 из 24 фейсингов · 25% · уровень глаз · стойка у кассы</span>`],
+  ['pos','POS-материалы','Воблеры, шелфтокеры, постеры, ценники бренда: есть, в каком состоянии','Аудитор',()=>chips(['Воблер','Шелфтокер','Постер','Ценник бренда'],[0,2])],
+  ['equip','Оборудование','Холодильник, стойка: чей товар внутри, работает ли, инв. номер','Аудитор',()=>`<span>Холодильник №4471 · работает · 30% чужого товара</span>`],
+  ['survey','Мнение продавца','3 вопроса: как часто ТП, что продаётся хуже, жалобы','Аудитор',()=>`<span>ТП раз в неделю · жалоба: недовоз</span>`],
+  ['compet','Конкуренты в точке','Кто ещё поставляет категорию, новые бренды','Аудитор',()=>chips(['Конкурент А','Конкурент Б','Новый бренд'],[0,2])]]],
+ ['Аудит ТП (выезд с ТП)',[
+  ['rep','Чек-лист визита ТП','Подготовка, выкладка, новинки, работа с долгом, заказ; итог % и задачи. Включает блоки ниже','Аудитор',()=>`<div class="sc"><span>Презентация новинок</span><span><u>1</u><u class="on">2</u><u>3</u></span></div>`],
+  ['order','Заказ: план / факт дня, лей','План визита и дня, факт заказа, % выполнения, причина «нет заказа»','Аудитор',()=>`<span>Заказ 1 200 лей · план визита 1 400 · 86% · за день 9 800 / 12 000 лей</span>`,'rep'],
+  ['debt','Актуализация Д/З','Долг точки по данным клиента и факт на месте. Только наши аудиторы, без внешних','Только наш аудитор',()=>`<span>Д/З по базе 3 400 лей · подтверждено 3 400 · просрочка 12 дн.</span>`,'rep'],
+  ['routechk','Сверка маршрута ТП','Точки в плане и фактически посещённые, время в точке, пропуски','Авто',()=>`<span>План 28 · посещено 24 · пропущено 4 · ср. 11 мин в точке</span>`,'rep'],
+  ['kpi','Call Rate и Strike Rate','План / факт посещений (Call Rate) и результативность визита (Strike Rate), средний заказ','Авто',()=>`<div class="sc"><span>Call Rate: 24 из 28</span><span>86%</span><span>Strike Rate: 17 заказов из 24</span><span>71%</span><span>Средний заказ</span><span>705 лей</span></div>`,'rep'],
+  ['tasks','Задачи по точке','Авто из ответов: ввести SKU, вернуть долг, повесить POS','Авто',()=>`<span>• Ввести SKU 3 и SKU 5</span>`],
+  ['client','Клиент компании?','Да / нет / не знаю','Агент',()=>chips(['Да','Нет','Не знаю'],1)]]],
+ ['День и маршрут',[
+  ['trip','Длина дневного маршрута','Старт и финиш дня (время, GPS), км от точки отправления до окончания, время в точках','Авто',()=>`<span>Старт 08:40 · финиш 17:55 · 86 км · 6 ч 10 мин в точках</span>`]]],
+ ['Режимы и функции',[
+  ['mystery','Тайный покупатель','Короткая форма без контакта с продавцом','Аудитор',()=>`<span class="m">Режим без раскрытия аудитора</span>`],
+  ['revisit','Повторный аудит','Сравнение с прошлым визитом: лучше / хуже','Авто',()=>`<span>К прошлому визиту: наличие +20%, цена без изменений</span>`],
+  ['report','Отчёт клиенту одной кнопкой (опция)','Не входит в базовые шаблоны, включается отдельно: итоги, фото отклонений, карта, рейтинг ТП','Авто',()=>`<span>Отчёт PDF / Excel · 24 точки · 3 ТП</span>`],
+  ['offmap','Офлайн-карта района','Карта и точки без связи (сёла)','Авто',()=>`<span class="m">Карта района сохранена · 38 МБ</span>`]]],
+ ['Общее',[
+  ['comment','Комментарий','Свободный текст','Аудитор',()=>`<span class="m">Например: вход со двора</span>`]]]
+];
+const P={
+ 'Срез территории':{status:2,gps:2,format:1,newpt:1,ph_fac:2,ph_shelf:1,client:1,trip:1,offmap:1,comment:1,r:150},
+ 'Store Check «всухую»':{status:2,gps:2,format:1,ph_fac:2,ph_shelf:2,check:2,matrix:2,price:1,share:1,pos:1,equip:1,survey:1,compet:1,trip:1,comment:1,r:150},
+ 'Store Check с ТП':{status:2,gps:2,ph_fac:2,ph_shelf:1,check:2,matrix:2,price:1,pos:1,rep:2,order:2,debt:1,routechk:1,kpi:2,tasks:1,trip:1,comment:1,r:150},
+ 'Тайный покупатель':{status:2,gps:2,ph_fac:2,matrix:1,price:2,survey:1,mystery:2,comment:1,r:150},
+ 'Все блоки':{}
+};
+const PAL={
+ 'Изумруд (как сайт)':{bg:'#f6faf8',card:'#ffffff',ink:'#0b2e27',line:'#d8e8e1',acc:'#0b4a3f',mute:'#4f6b63',head:'#0b4a3f',headink:'#c8f560',font:'Onest'},
+ 'Карта':{bg:'#fbfbf2',card:'#ffffff',ink:'#13242e',line:'#dcdfd1',acc:'#d6127e',mute:'#596a71',head:'#bfe3ee',headink:'#13242e',font:'Overpass'},
+ 'Графит и лайм':{bg:'#f4f5f2',card:'#ffffff',ink:'#16181a',line:'#dfe2dc',acc:'#5c8a00',mute:'#62686c',head:'#16181a',headink:'#d9f99d',font:'Manrope'},
+ 'Тёмная ночь':{bg:'#0f1720',card:'#18232f',ink:'#e8eef3',line:'#2a3a4a',acc:'#ffb020',mute:'#93a3b3',head:'#0b1118',headink:'#ffb020',font:'Rubik'},
+ 'Морская волна':{bg:'#f2f8f8',card:'#ffffff',ink:'#0d2b33',line:'#d3e5e6',acc:'#008c95',mute:'#557178',head:'#008c95',headink:'#ffffff',font:'IBM Plex Sans'},
+ 'Терракота':{bg:'#faf6f2',card:'#ffffff',ink:'#2b1d16',line:'#eaded3',acc:'#c2410c',mute:'#7a6558',head:'#2b1d16',headink:'#fde7d6',font:'Manrope'},
+ 'Синий офис':{bg:'#f5f7fb',card:'#ffffff',ink:'#14213d',line:'#dde3ee',acc:'#2454d6',mute:'#5d6b85',head:'#2454d6',headink:'#ffffff',font:'IBM Plex Sans'},
+ 'Солнце (контраст на улице)':{bg:'#ffffff',card:'#ffffff',ink:'#000000',line:'#000000',acc:'#e6007e',mute:'#333333',head:'#ffe600',headink:'#000000',font:'Rubik'}
+};
+let pal;try{pal=localStorage.getItem('audpal')}catch(e){}
+if(!PAL[pal])pal='Изумруд (как сайт)';
+function drawPal(){const ph=document.querySelector('.phone'),c=PAL[pal];for(const k in c)ph.style.setProperty('--p-'+k,c[k]);
+ document.getElementById('pal').innerHTML=Object.entries(PAL).map(([n,c])=>`<button data-pal="${n}" aria-pressed="${n===pal}"><i><b style="background:${c.head}"></b><b style="background:${c.bg}"></b><b style="background:${c.acc}"></b><b style="background:${c.ink}"></b></i>${n}</button>`).join('');
+ for(const b of document.querySelectorAll('[data-pal]'))b.onclick=()=>{pal=b.dataset.pal;try{localStorage.setItem('audpal',pal)}catch(e){}drawPal()};}
+drawPal();
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function chips(a,on){const s=Array.isArray(on)?on:[on];return `<div class="chips">${a.map((x,i)=>`<i class="${s.includes(i)?'on':''}">${x}</i>`).join('')}</div>`}
+let S,R,cur;
+try{S=JSON.parse(localStorage.getItem('audcfg')||'null')}catch(e){}
+function load(name){cur=name;S={...P[name]};R=S.r;save();render()}
+function save(){S.r=R;try{localStorage.setItem('audcfg',JSON.stringify({...S,_p:cur}))}catch(e){}}
+const all=B.flatMap(g=>g[1]);
+P['Все блоки']=Object.fromEntries(all.map(m=>[m[0],1]).concat([['r',150]]));
+function render(){
+ document.getElementById('presets').innerHTML=Object.keys(P).map(k=>`<button aria-pressed="${k===cur}" data-p="${esc(k)}">${esc(k)}</button>`).join('');
+ document.getElementById('mods').innerHTML=B.map(([g,ms])=>`<div class="grp"><h3>${g}</h3>${ms.map(([k,t,d,w,f,dep])=>`<label class="mod ${S[k]?'':'off'}"><input type="checkbox" data-k="${k}" ${S[k]?'checked':''} ${dep&&!S[dep]?'disabled title="Включите «Чек-лист визита ТП»"':''}><div><b>${t}</b><span>${d}</span></div><select data-r="${k}" ${S[k]?'':'disabled'} aria-label="Режим блока"><option value="1" ${S[k]===1?'selected':''}>по желанию</option><option value="2" ${S[k]===2?'selected':''}>обязательно</option></select></label>`).join('')}</div>`).join('');
+ document.getElementById('rad').value=R;document.getElementById('radv').textContent=R;
+ const on=all.filter(m=>S[m[0]]);
+ document.getElementById('screen').innerHTML=on.length?on.map(([k,t,,,f])=>`<div class="blk"><h4>${t}${S[k]===2?'<em>обязательно</em>':''}</h4>${f()}</div>`).join(''):'<p class="empty">Включите хотя бы один блок</p>';
+ document.querySelector('#tbl tbody').innerHTML=all.map(([k,t,,w])=>`<tr><td><code>${k}</code></td><td>${t}</td><td>${S[k]?'да':'нет'}</td><td>${S[k]===2?'да':''}</td><td>${w}</td></tr>`).join('');
+ for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>load(b.dataset.p);
+ for(const c of document.querySelectorAll('[data-k]'))c.onchange=()=>{const k=c.dataset.k;if(c.checked)S[k]=S[k]||1;else{delete S[k];for(const m of all)if(m[5]===k)delete S[m[0]]}cur='';save();render()};
+ for(const s of document.querySelectorAll('[data-r]'))s.onchange=()=>{S[s.dataset.r]=+s.value;cur='';save();render()};
+}
+document.getElementById('rad').oninput=e=>{R=+e.target.value;save();render()};
+document.getElementById('copy').onclick=async()=>{const t=['Код\tБлок\tВключён\tОбязательный\tКто заполняет',...all.map(([k,t,,w])=>[k,t,S[k]?'да':'нет',S[k]===2?'да':'',w].join('\t')),'gps_radius\tРадиус GPS, м\t'+R].join('\n');const m=document.getElementById('cmsg');try{await navigator.clipboard.writeText(t);m.textContent='Скопировано: вставьте в лист «Блоки»'}catch(e){m.textContent='Браузер не дал скопировать'}};
+if(S&&S.r){R=S.r;cur=S._p||'';delete S._p;render()}else load('Срез территории');
+}
+</script>
+</body>
+</html>
