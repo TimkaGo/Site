@@ -263,6 +263,7 @@ a.wcard:hover .more{background:#0b4a3f;color:#fff}
 .steps details summary::after{content:'+';float:right;color:var(--mute);font-weight:400}
 .steps details[open] summary::after{content:'–'}
 .steps details p{color:var(--mute);margin:8px 0 0;font-size:15.5px}
+.steps .st{display:block;font:600 18px Onest,sans-serif}.steps li>div p{color:var(--mute);margin:8px 0 0;font-size:15.5px}
 .ph-slot{border:2px dashed var(--line);border-radius:16px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:16px;background:var(--bg)}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
 .tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
