@@ -153,6 +153,7 @@ const B=[
   ['status','Статус точки','Работает / закрыта / не нашёл / другой бизнес','Аудитор',()=>chips(['Работает','Закрыта','Не нашёл','Другой бизнес'],0)],
   ['gps','GPS и радиус','Координаты, расстояние до точки, флаг «вне радиуса»','Авто',()=>`<span>Точность 8 м · до точки ${R} м и ближе ✓</span>`],
   ['format','Формат, категория, юрлицо','Канал, формат, класс, юрлицо и IDNO: уточняет Базу ТТ','Аудитор',()=>chips(['Магазин у дома','Супермаркет','Киоск','HoReCa'],0)],
+  ['size','Торговая площадь (S / M / L)','Только для точек без размера в Базе ТТ: S до 50 м², M 50–200, L 200+; HoReCa по местам: до 20, 20–60, 60+. Ответ уходит в Базу ТТ','Аудитор',()=>chips(['S · до 50 м²','M · 50–200 м²','L · 200+ м²'],1)],
   ['newpt','Новая точка','Кнопка добавить магазин, которого нет в списке','Аудитор',()=>`<span>+ Добавить точку рядом</span>`]]],
  ['Фото',[
   ['ph_fac','Фото фасада','С вывеской; время, GPS и номер точки впечатаны в фото','Аудитор',()=>`<div class="ph2"><i>Фасад · 10:42 · TT-0153</i></div>`],
@@ -185,10 +186,10 @@ const B=[
   ['comment','Комментарий','Свободный текст','Аудитор',()=>`<span class="m">Например: вход со двора</span>`]]]
 ];
 const P={
- 'Срез территории':{status:2,gps:2,format:1,newpt:1,ph_fac:2,ph_shelf:1,client:1,trip:1,offmap:1,comment:1,r:150},
- 'Store Check «всухую»':{status:2,gps:2,format:1,ph_fac:2,ph_shelf:2,check:2,matrix:2,price:1,share:1,pos:1,equip:1,survey:1,compet:1,trip:1,comment:1,r:150},
- 'Store Check с ТП':{status:2,gps:2,ph_fac:2,ph_shelf:1,check:2,matrix:2,price:1,pos:1,rep:2,order:2,debt:1,routechk:1,kpi:2,tasks:1,trip:1,comment:1,r:150},
- 'Тайный покупатель':{status:2,gps:2,ph_fac:2,matrix:1,price:2,survey:1,mystery:2,comment:1,r:150},
+ 'Срез территории':{status:2,gps:2,format:1,size:1,newpt:1,ph_fac:2,ph_shelf:1,client:1,trip:1,offmap:1,comment:1,r:150},
+ 'Store Check «всухую»':{status:2,gps:2,format:1,size:1,ph_fac:2,ph_shelf:2,check:2,matrix:2,price:1,share:1,pos:1,equip:1,survey:1,compet:1,trip:1,comment:1,r:150},
+ 'Store Check с ТП':{status:2,gps:2,size:1,ph_fac:2,ph_shelf:1,check:2,matrix:2,price:1,pos:1,rep:2,order:2,debt:1,routechk:1,kpi:2,tasks:1,trip:1,comment:1,r:150},
+ 'Тайный покупатель':{status:2,gps:2,size:1,ph_fac:2,matrix:1,price:2,survey:1,mystery:2,comment:1,r:150},
  'Все блоки':{}
 };
 const PAL={
