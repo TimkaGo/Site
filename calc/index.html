@@ -132,11 +132,15 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <div class="row" id="aud"></div>
 <p class="note" id="adesc"></p>
 <div class="grid" style="margin-top:12px">
-<label class="f">SKU в матрице клиента<input type="number" id="sku" min="1"></label>
-<label class="f">Категорий / полок в точке<input type="number" id="cat" min="1"></label>
+<label class="f" id="fSku">SKU в портфеле клиента (что проверяем)<input type="number" id="sku" min="1"></label>
+<label class="f" id="fSkS">Из них стоит в малой точке (село, киоск, HoReCa, АЗС)<input type="number" id="skS" min="0"></label>
+<label class="f" id="fSkM">…в средней (магазин у дома в городе, специализированный)<input type="number" id="skM" min="0"></label>
+<label class="f" id="fSkL">…в крупной (супермаркет, гипермаркет, C&C, опт)<input type="number" id="skL" min="0"></label>
+<label class="f" id="fCat">Категорий / полок в точке<input type="number" id="cat" min="1"></label>
 <label class="f" id="fSv">Мнение продавца: % точек (случайная выборка)<input type="number" id="svP" min="1" max="100"></label>
 <label class="f" id="fBuy">Покупка на визит, лей (по чекам, без наценки)<input type="number" id="buy" min="0"></label>
 </div>
+<p class="note" id="skuNote"></p>
 <div id="blk"></div>
 <p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p>
 <div class="tl s" style="margin-top:8px"><span>Время в точке</span><b id="amv"></b></div>
@@ -265,7 +269,7 @@ const PROF={
 const WHO={
  prod:{n:'Производитель / бренд-владелец',d:'Где бренд реально стоит на полке, по какой цене и как выглядит рядом с конкурентами. По умолчанию: Store Check «всухую» по рынку, выборка 10%.',aud:'scd',cov:'all',smp:10,rec:['scd','sctp','ms','srez']},
  dist:{n:'Дистрибьютор',d:'Какие точки территории он не обслуживает и как работает его команда. По умолчанию: срез территории, его база + 10% рынка вне базы.',aud:'srez',cov:'clp',smp:100,rec:['srez','sctp','scd']},
- imp:{n:'Импортёр',d:'Как его бренды представлены у дистрибьюторов и в сетях, цены к рекомендованным. По умолчанию: Store Check «всухую», выборка 10%.',aud:'scd',cov:'all',smp:10,rec:['scd','ms','sctp']},
+ imp:{n:'Импортёр',d:'Как его бренды представлены в сетях, цены к рекомендованным. По умолчанию: Store Check «всухую» в национальных и локальных сетях, выборка 10%.',aud:'scd',cov:'all',smp:10,tt:[0,1],rec:['scd','ms','sctp']},
  own:{n:'Собственник / инвестор',d:'Независимый взгляд на работу торговой команды и сервис в точке. По умолчанию: Store Check с ТП по базе компании, выборка 10%.',aud:'sctp',cov:'cl',smp:10,rec:['sctp','ms','scd']}};
 const TYP=['Мун. Кишинёв/Бельцы','Города','Сёла'];
 const AUD={
@@ -291,12 +295,16 @@ function why(k){if(S.blk.includes(k))return '';
  if(k==='mystery'){const c=S.blk.filter(x=>!MYST_OK.has(x));if(c.length)return 'нельзя с: '+c.map(bname).join(', ')}
  return ''}
 function sanitize(){if(S.blk.includes('mystery'))S.blk=S.blk.filter(x=>MYST_OK.has(x));if(S.blk.some(x=>OWN_ONLY.has(x)))S.exe='own'}
-function bmult(b){return b[4]==='sku'?S.sku:b[4]==='cat'?S.cat:b[0]==='survey'?Math.min(100,Math.max(0,S.svP))/100:1}
+const SZ_L=new Set('R01 R02 W01 W02'.split(' ')),SZ_S=new Set('F01 R04 R12 R13 R19'.split(' ')),SZ_V=new Set('R03 R07 R08 R10 R11 R99'.split(' '));
+function szOf(f,ty){if(SZ_L.has(f))return 2;if(SZ_S.has(f)||'HIS'.includes(f[0])||(ty===2&&SZ_V.has(f)))return 0;return 1}
+function skuMix(){const n=[0,0,0];if(AGG&&AGG.szD)D.forEach((d,di)=>{if(S.dist.includes(d.n))for(let k=0;k<3;k++)n[k]+=AGG.szD[di][k]});return n}
+function skuEff(){const n=skuMix(),t=n[0]+n[1]+n[2],c=[S.skS,S.skM,S.skL].map(x=>Math.min(S.sku,Math.max(0,x)));return t?(n[0]*c[0]+n[1]*c[1]+n[2]*c[2])/t:c[1]}
+function bmult(b){return b[4]==='sku'?skuEff():b[4]==='cat'?S.cat:b[0]==='survey'?Math.min(100,Math.max(0,S.svP))/100:1}
 function amin(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[2]*bmult(b):0),0)}
 function aproc(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[3]*bmult(b):0),0)}
 const BASES={b:{n:'Бельцы',lat:47.7615,lon:27.929,d:'mun. Bălți'},c:{n:'Кишинёв',lat:47.0105,lon:28.8638,d:'mun. Chișinău'}};
-const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:20,cat:1,svP:20,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
-const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','cat','svP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
+const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
+const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
 let S,D,F,TT,PL,PT,AGG;
 const KEY='auditCalc.client.v1';
 const RV=2,RATE_KEYS=['dayR','ptR','diem','coH','coR','ofR','exR','ovh','mrg','eur','fuel','fp','amo','htl'];
@@ -315,12 +323,12 @@ const typOf=t=>t===0?0:t===1?1:2;
 function chip(id,label,on,extra=''){return `<button class="chip" data-v="${esc(id)}" aria-pressed="${on}">${esc(label)}${extra}</button>`}
 // AGG: per district, per settlement count of points passing format/trade/price/status filters; also per-format and per-district counts
 function aggregate(){const fs=new Set(S.fmt),tt=new Set(S.tt),pl=new Set(S.pl),ds=new Set(S.dist);
- const set=D.map(d=>new Float64Array(d.s.length)),byD=new Array(D.length).fill(0),byF={};
+ const set=D.map(d=>new Float64Array(d.s.length)),byD=new Array(D.length).fill(0),byF={},szD=D.map(()=>[0,0,0]);
  for(let i=0;i<PT.length;i+=6){const di=PT[i],sj=PT[i+1],f=F[PT[i+2]][0];
   if(S.st==='c'&&!PT[i+5])continue;if(!tt.has(PT[i+3])||!pl.has(PT[i+4]))continue;if(!S.typ.includes(typOf(D[di].s[sj][1])))continue;
   if(ds.has(D[di].n))byF[f]=(byF[f]||0)+1;
-  if(!fs.has(f))continue;set[di][sj]++;byD[di]++}
- AGG={set,byD,byF}}
+  if(!fs.has(f))continue;set[di][sj]++;byD[di]++;szD[di][szOf(f,typOf(D[di].s[sj][1]))]++}
+ AGG={set,byD,byF,szD}}
 function renderScope(){
  $('reg').innerHTML=Object.keys(REG).map(k=>chip(k,k,S.reg.includes(k))).join('')+chip('_all','Вся страна',S.reg.length===4)+chip('_none','Снять все',false);
  $('dist').innerHTML=D.map((d,di)=>{const n=AGG.byD[di];return `<label><input type="checkbox" data-d="${esc(d.n)}" ${S.dist.includes(d.n)?'checked':''}>${esc(d.n.replace('mun. ',''))}<span class="n">${fm(n)}</span></label>`}).join('');
@@ -350,6 +358,8 @@ function renderScope(){
   bs.map(b=>{const m=b[2]*bmult(b),x=b[5]?' (всегда)':'',w=b[5]?'':why(b[0]);return chip(b[0],b[1]+x,!!(b[5]||S.blk.includes(b[0])),`<small>${m?fm(m,1)+' мин':'авто'}</small>`+(w?`<em>${esc(w)}</em>`:'')).replace('class="chip"',w?'disabled class="chip s"':'class="chip s"')}).join('')+'</div></details>'}).join('');
  $('fBuy').classList.toggle('hide',!S.blk.includes('mystery'));
  $('fSv').classList.toggle('hide',!S.blk.includes('survey'));
+ {const on=k=>BL.some(b=>b[4]===k&&S.blk.includes(b[0])),hs=on('sku'),hc=on('cat');['fSku','fSkS','fSkM','fSkL'].forEach(i=>$(i).classList.toggle('hide',!hs));$('fCat').classList.toggle('hide',!hc);
+  const n=skuMix();$('skuNote').textContent=(hs?`В среднем ${fm(skuEff(),1)} SKU на точку: малых точек ${fm(n[0])}, средних ${fm(n[1])}, крупных ${fm(n[2])}. `:'')+(!hs&&!hc?'SKU и категории не влияют на расчёт: в выбранных блоках нет проверки по SKU и полкам.':!hs?'SKU не влияют: в выбранных блоках нет проверки наличия и цен по SKU.':!hc?'Категории не влияют: нет фото полки и доли полки.':'')}
  $('amv').textContent=fm(amin(),1)+' мин';$('prv').textContent=fm(aproc(),1)+' мин';
  $('ownBox').classList.toggle('hide',S.exe!=='own');$('agBox').classList.toggle('hide',S.exe!=='ag');
  $('fDay').classList.toggle('hide',S.pay!=='d');$('fPt').classList.toggle('hide',S.pay!=='p');
@@ -440,7 +450,7 @@ function render(){
  const a=S.aud==='own'?'Свой набор блоков':AUD[S.aud].n;
  const reg=S.reg.length===4?'вся страна':(S.reg.join(', ')||'выбранные районы');
  $('txt').textContent=[`Смета: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()} (${S.fmt.length} форматов); ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
-  `Объём: ${fm(R.P)} точек, ${fm(amin(),1)} мин в точке.`,`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
+  `Объём: ${fm(R.P)} точек, ${fm(amin(),1)} мин в точке.`+(BL.some(b=>b[4]==='sku'&&S.blk.includes(b[0]))?` SKU: портфель ${S.sku}, в точке в среднем ${fm(skuEff(),1)} (малая ${S.skS}, средняя ${S.skM}, крупная ${S.skL}).`:''),`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
   S.exe==='own'?`Поле: ${fm(R.AD,1)} человеко-дней, ${R.aud} аудитор(ов) на ${S.dl} раб. дн., ${fm(Math.round(R.KM))} км, ночёвок ${fm(R.NT)}.`:`Поле: аутсорс-команда, ${S.agN} исполнителей по ${fm(R.P/Math.max(1,S.agN))} точек, аудит ${S.agS}% времени в точке (${fm(Math.min(amin(),R.bud),1)} мин к визиту), ${fm(R.ppd,1)} точек в день, срок около ${fm(Math.ceil(R.agDays))} раб. дн.`,
   `Эксперты: ${fm(R.eh,0)} ч (подготовка, анализ, отчёт).`,'',
   ...ent.map(([n,v])=>`${n}: ${money(v)}`),
@@ -463,7 +473,7 @@ function renderClient(R){
  $('tbl').innerHTML=`<tr><th>Район</th><th>Точек</th><th>Человеко-дней</th></tr>`+rs.map(r=>`<tr><td>${esc(r.n)}</td><td>${fm(Math.round(r.P))}</td><td>${fm(r.days,1)}</td></tr>`).join('');
  const a=S.aud==='own'?'Свой набор блоков':AUD[S.aud].n,reg=S.reg.length===4?'вся страна':(S.reg.join(', ')||'выбранные районы');
  $('txt').textContent=[`Полевой аудит: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()}; ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
-  `Объём: ${fm(R.P)} точек, около ${fm(amin(),0)} мин в точке.`,`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
+  `Объём: ${fm(R.P)} точек, около ${fm(amin(),0)} мин в точке.`+(BL.some(b=>b[4]==='sku'&&S.blk.includes(b[0]))?` SKU: в точке в среднем ${fm(skuEff(),0)} из портфеля ${S.sku}.`:''),`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
   `Поле: ${R.aud} аудитор(ов), около ${fm(fd)} рабочих дней.`,'',...G.map(([n,v])=>`${n}: ${money(v)}`),'',
   `Стоимость без НДС: ${money(R.price)}`,`НДС 20%: ${money(vat)}`,`Итого с НДС: ${money(R.price+vat)}`,R.P?`За точку без НДС: ${money(R.price/R.P)}`:'',
   S.cur==='EUR'?`Курс: ${S.eur} лей за 1 €.`:'','Расчёт предварительный, точный объём и состав согласуем до начала работ.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
@@ -480,7 +490,7 @@ function bind(){
   else if(p==='tts'||p==='pls'){const k=p==='tts'?'tt':'pl',i=+v;S[k]=S[k].includes(i)?S[k].filter(x=>x!==i):S[k].concat(i)}
   else if(p==='sts')S.st=v;
   else if(p==='cov')S.cov=v;
-  else if(p==='who'){S.who=v;const w=WHO[v],a=AUD[w.aud];Object.assign(S,{aud:w.aud,pre:w.aud,cov:w.cov,smp:w.smp,man:'',ctrl:a.ctrl,setup:a.setup,rep:a.rep,rep1k:a.rep1k});S.blk=a.b.split(' ');sanitize();fillInputs()}
+  else if(p==='who'){S.who=v;const w=WHO[v],a=AUD[w.aud];Object.assign(S,{aud:w.aud,pre:w.aud,cov:w.cov,smp:w.smp,tt:w.tt||[0,1,2,3],man:'',ctrl:a.ctrl,setup:a.setup,rep:a.rep,rep1k:a.rep1k});S.blk=a.b.split(' ');sanitize();fillInputs()}
   else if(p==='aud'){S.aud=v;if(AUD[v])S.pre=v;if(AUD[v]){const a=AUD[v];Object.assign(S,{ctrl:a.ctrl,setup:a.setup,rep:a.rep,rep1k:a.rep1k});S.blk=a.b.split(' ')}sanitize();fillInputs()}
   else if(b.parentElement.dataset.bg){const x=BL.find(q=>q[0]===v);if(x&&!x[5]&&!why(v)){S.blk=S.blk.includes(v)?S.blk.filter(q=>q!==v):S.blk.concat(v);S.aud='own';sanitize()}}
   else if(p==='exe')S.exe=v;
@@ -492,7 +502,7 @@ function bind(){
   else if(id==='man')S.man=e.target.value;
   else if(['base','pay','vat'].includes(id))S[id]=e.target.value;else return;
   render()});
- $('rst').addEventListener('click',()=>{const keep={who:S.who,reg:S.reg,dist:S.dist,typ:S.typ,profs:S.profs,edit:S.edit,fmt:S.fmt,tt:S.tt,pl:S.pl,st:S.st,aud:S.aud,blk:S.blk,sku:S.sku,cat:S.cat,svP:S.svP,exe:S.exe,cur:S.cur,smp:S.smp,man:S.man};S=Object.assign({},DEF,AUD[S.aud]||AUD.srez,keep);fillInputs();render()});
+ $('rst').addEventListener('click',()=>{const keep={who:S.who,reg:S.reg,dist:S.dist,typ:S.typ,profs:S.profs,edit:S.edit,fmt:S.fmt,tt:S.tt,pl:S.pl,st:S.st,aud:S.aud,blk:S.blk,sku:S.sku,skS:S.skS,skM:S.skM,skL:S.skL,cat:S.cat,svP:S.svP,exe:S.exe,cur:S.cur,smp:S.smp,man:S.man};S=Object.assign({},DEF,AUD[S.aud]||AUD.srez,keep);fillInputs();render()});
  $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('cpm').textContent='Скопировано'}catch(e){$('cpm').textContent='Не удалось: выделите текст ниже и скопируйте'}});
 }
 if(CL){document.body.classList.add('client');$('h2o').textContent='Срок';$('h2p').textContent='Ваш продукт';$('hp').textContent='Выберите, кто вы, ваш продукт, территорию и состав аудита: калькулятор подберёт подходящие точки, оценит объём работ и покажет стоимость проекта с НДС и без.';$('tLbl').textContent='';}
