@@ -20,6 +20,8 @@ header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-
 header p{margin:0;max-width:70ch;color:#cfe3d8}
 main{max-width:1280px;margin:0 auto;padding:20px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:22px;align-items:start}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}#res{position:static!important}}
+#mbar{display:none}
+@media(max-width:940px){#mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:40;gap:10px;align-items:baseline;justify-content:space-between;padding:8px 14px;background:#0b4a3f;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25)}#mbar b{color:#c8f560;font-size:18px;white-space:nowrap}#mbar span{opacity:.9;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body{padding-top:44px}}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
 h2{font-size:20px;margin:0 0 12px;line-height:1.2}
 h3{font-size:15px;margin:16px 0 8px;color:var(--mut);font-weight:600}
@@ -74,6 +76,15 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .client .int{display:none!important}
 .warn{background:#fff3c4;color:#5b4300;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
 #load{padding:30px;text-align:center;color:var(--mut)}
+.rp{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+.rpc{background:var(--card);color:var(--ink);border-radius:16px;max-width:760px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:rpi .25s ease}
+@keyframes rpi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rph{display:flex;justify-content:space-between;align-items:center}.rph h2{margin:0}
+.rks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.rk{background:var(--bg);border-radius:12px;padding:12px}.rk b{display:block;font-size:24px}.rk span{color:var(--mut);font-size:13px}
+.rb{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}.rb i{display:block;height:12px;border-radius:6px;background:var(--acc)}.rb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{padding-left:20px;line-height:1.5}
+.rpc td,.rpc th{text-align:left;white-space:normal}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -85,6 +96,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <div id="load">Загружаю Базу ТТ…</div>
 <main id="app" class="hide">
 <div>
+<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn ghost" id="exA">Развернуть все</button><button class="btn ghost" id="coA">Свернуть все</button></div>
 <section>
 <h2>Для кого расчёт</h2>
 <div class="row" id="who"></div>
@@ -108,7 +120,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <h2>Территория и точки</h2>
 <h3>Регион</h3>
 <div class="row" id="reg"></div>
-<div class="dist" id="dist"></div>
+<details class="g" id="distBox"><summary>Районы<span id="distSum"></span></summary><div class="dist" id="dist"></div></details>
 <h3>Тип населённого пункта</h3>
 <div class="row" id="typ"></div>
 <h3>Какие точки брать</h3>
@@ -131,7 +143,8 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <p class="note" style="margin:0 0 10px">Шаблон включает блоки, как в приложении аудита. Включите или выключите блоки: время в точке и обработка в офисе пересчитаются.</p>
 <div class="row" id="aud"></div>
 <p class="note" id="adesc"></p>
-<div class="grid" style="margin-top:12px">
+<details class="g" id="parBox" style="margin-top:8px"><summary>Параметры точки<span id="parSum"></span></summary>
+<div class="grid" style="margin-top:4px">
 <label class="f" id="fSku">SKU в портфеле клиента (что проверяем)<input type="number" id="sku" min="1"></label>
 <label class="f" id="fSkS">Из них стоит в малой точке (село, киоск, HoReCa, АЗС)<input type="number" id="skS" min="0"></label>
 <label class="f" id="fSkM">…в средней (магазин у дома в городе, специализированный)<input type="number" id="skM" min="0"></label>
@@ -141,13 +154,15 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <label class="f" id="fBuy">Покупка на визит, лей (по чекам, без наценки)<input type="number" id="buy" min="0"></label>
 </div>
 <p class="note" id="skuNote"></p>
+</details>
 <div id="blk"></div>
-<p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p>
+<details class="g" id="bnBox"><summary>Почему часть блоков недоступна</summary><p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p></details>
 <div class="tl s" style="margin-top:8px"><span>Время в точке</span><b id="amv"></b></div>
 <div class="tl int"><span>Обработка в офисе на точку</span><b id="prv"></b></div>
 <h3 class="int">Проект</h3>
 <div class="grid int">
 <label class="f">Контрольные визиты, % точек<input type="number" id="ctrl" min="0" max="100"></label>
+<label class="f int">Не оплачиваются (закрыты или не формат клиента), % точек<input type="number" id="nbP" min="0" max="60"></label>
 <label class="f">Подготовка (бриф, анкета, шаблон), ч<input type="number" id="setup" min="0"></label>
 <label class="f">Отчёт и выводы, ч (на малых проектах меньше)<input type="number" id="rep" min="0"></label>
 <label class="f">+ отчёт, ч на каждые 1000 точек<input type="number" id="rep1k" min="0"></label>
@@ -185,7 +200,9 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <div id="agBox" class="hide">
 <div class="grid" style="margin-top:14px">
 <label class="f">Исполнителей в команде<input type="number" id="agN" min="1"></label>
-<label class="f">Фикс исполнителю за проект, €<input type="number" id="agF" min="0"></label>
+<label class="f">Оплата исполнителю<select id="agPay"><option value="f">фикс за проект</option><option value="p">за точку</option></select></label>
+<label class="f" id="fAgF">Фикс исполнителю за проект, €<input type="number" id="agF" min="0"></label>
+<label class="f" id="fAgP">Цена за 1 точку, €<input type="number" id="agP" min="0" step="0.1"></label>
 <label class="f">Точек в дневном маршруте<input type="number" id="agR" min="1"></label>
 <label class="f">Обычный визит без аудита, мин<input type="number" id="agV" min="1"></label>
 <label class="f">Аудит, % от времени в точке<input type="number" id="agS" min="5" max="90"></label>
@@ -212,10 +229,11 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 
 </section>
 
-<section>
-<h2>По районам</h2>
+<section class="int">
+<details class="g" id="tblBox"><summary><h2 style="margin:0">По районам</h2><span id="tblSum"></span></summary>
 <div class="scroll"><table id="tbl"></table></div>
 
+</details>
 </section>
 </div>
 
@@ -235,11 +253,13 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 </section>
 <section>
 <h2>Смета</h2>
-<div class="row"><button class="btn" id="cp">Скопировать смету</button><span class="note" id="cpm" style="align-self:center"></span></div>
+<div class="row"><button class="btn" id="cp">Скопировать смету</button><button class="btn ghost" id="rpo">Пример отчёта</button><span class="note" id="cpm" style="align-self:center"></span></div>
 <pre id="txt"></pre>
 </section>
 </div>
 </main>
+<div id="mbar" aria-live="polite"><b id="mbT"></b><span id="mbS"></span></div>
+<div id="rp" class="rp hide" role="dialog" aria-modal="true" aria-label="Пример отчёта"><div class="rpc"><div class="rph"><h2>Пример отчёта</h2><button class="btn ghost" id="rpx" aria-label="Закрыть">✕</button></div><div class="row" id="rpt"></div><div id="rpb"></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -303,8 +323,8 @@ function bmult(b){return b[4]==='sku'?skuEff():b[4]==='cat'?S.cat:b[0]==='survey
 function amin(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[2]*bmult(b):0),0)}
 function aproc(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[3]*bmult(b):0),0)}
 const BASES={b:{n:'Бельцы',lat:47.7615,lon:27.929,d:'mun. Bălți'},c:{n:'Кишинёв',lat:47.0105,lon:28.8638,d:'mun. Chișinău'}};
-const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
-const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
+const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,nbP:10,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agPay:'f',agP:1.43,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
+const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agP','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','nbP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
 let S,D,F,TT,PL,PT,AGG;
 const KEY='auditCalc.client.v1';
 const RV=2,RATE_KEYS=['dayR','ptR','diem','coH','coR','ofR','exR','ovh','mrg','eur','fuel','fp','amo','htl'];
@@ -332,6 +352,7 @@ function aggregate(){const fs=new Set(S.fmt),tt=new Set(S.tt),pl=new Set(S.pl),d
 function renderScope(){
  $('reg').innerHTML=Object.keys(REG).map(k=>chip(k,k,S.reg.includes(k))).join('')+chip('_all','Вся страна',S.reg.length===4)+chip('_none','Снять все',false);
  $('dist').innerHTML=D.map((d,di)=>{const n=AGG.byD[di];return `<label><input type="checkbox" data-d="${esc(d.n)}" ${S.dist.includes(d.n)?'checked':''}>${esc(d.n.replace('mun. ',''))}<span class="n">${fm(n)}</span></label>`}).join('');
+ {const sel=D.filter(d=>S.dist.includes(d.n)),n=D.reduce((a,d,di)=>a+(S.dist.includes(d.n)?AGG.byD[di]:0),0);$('distSum').textContent=`выбрано ${sel.length} из ${D.length} · ${fm(n)} точек`+(sel.length&&sel.length<=4?': '+sel.map(d=>d.n.replace('mun. ','')).join(', '):'')}
  $('typ').innerHTML=TYP.map((t,i)=>chip(i,t,S.typ.includes(i))).join('');
  $('prof').innerHTML=Object.entries(PROF).map(([k,p])=>chip(k,p.n,S.profs.includes(k))).join('')+(S.edit?chip('own','Свой набор форматов',true):'');
  $('pdesc').textContent=(S.profs.length>1?'Выбрано направлений: '+S.profs.length+'. Форматы объединены: '+S.fmt.length+'. ':'')+S.profs.map(k=>PROF[k].d).join(' ')+(S.edit?' Набор форматов изменён вручную.':'');
@@ -351,20 +372,23 @@ function renderScope(){
  $('aud').innerHTML=Object.entries(AUD).map(([k,a])=>chip(k,a.n,S.aud===k,WHO[S.who].rec[0]===k?'<em>рекомендуем</em>':'')).join('')+chip('own','Свои настройки',S.aud==='own');
  const oo=S.blk.filter(x=>OWN_ONLY.has(x));
  $('exe').innerHTML=chip('own','Свои аудиторы',S.exe==='own')+chip('ag','Аутсорс-команда',S.exe==='ag',oo.length?`<em>нельзя с: ${esc(oo.map(bname).join(', '))}</em>`:'').replace('class="chip"',oo.length?'disabled class="chip"':'class="chip"');
- $('cur').innerHTML=['MDL','EUR'].map(c=>chip(c,c==='MDL'?'в леях':'в евро',S.cur===c)).join('');
+ $('cur').innerHTML=['MDL','EUR'].map(c=>chip(c,c==='MDL'?'MDL (лей)':'EUR (€)',S.cur===c)).join('');
  $('adesc').textContent=S.aud==='own'?'Свой набор блоков.':AUD[S.aud].d;
+ const OPENB=new Set([...document.querySelectorAll('#blk details[open]')].map(x=>x.dataset.g));
  $('blk').innerHTML=BLK.map(([g,bs])=>{const on=bs.filter(b=>b[5]||S.blk.includes(b[0])),m=on.reduce((a,b)=>a+b[2]*bmult(b),0);
-  return `<details class="g"${on.length?' open':''}><summary>${esc(g)}<span>${on.length} из ${bs.length} · ${fm(m,1)} мин</span></summary><div class="row" data-bg="1">`+
+  return `<details class="g" data-g="${esc(g)}"${OPENB.has(g)?' open':''}><summary>${esc(g)}<span>${on.length} из ${bs.length} · ${fm(m,1)} мин</span></summary><div class="row" data-bg="1">`+
   bs.map(b=>{const m=b[2]*bmult(b),x=b[5]?' (всегда)':'',w=b[5]?'':why(b[0]);return chip(b[0],b[1]+x,!!(b[5]||S.blk.includes(b[0])),`<small>${m?fm(m,1)+' мин':'авто'}</small>`+(w?`<em>${esc(w)}</em>`:'')).replace('class="chip"',w?'disabled class="chip s"':'class="chip s"')}).join('')+'</div></details>'}).join('');
  $('fBuy').classList.toggle('hide',!S.blk.includes('mystery'));
  $('fSv').classList.toggle('hide',!S.blk.includes('survey'));
+ $('fAgF').classList.toggle('hide',S.agPay==='p');$('fAgP').classList.toggle('hide',S.agPay!=='p');
  {const on=k=>BL.some(b=>b[4]===k&&S.blk.includes(b[0])),hs=on('sku'),hc=on('cat');['fSku','fSkS','fSkM','fSkL'].forEach(i=>$(i).classList.toggle('hide',!hs));$('fCat').classList.toggle('hide',!hc);
+  {const p=[];if(hs)p.push(`SKU ${S.sku}, в среднем ${fm(skuEff(),1)} на точку`);if(hc)p.push(`полок ${S.cat}`);if(S.blk.includes('survey'))p.push(`мнение продавца ${S.svP}% точек`);if(S.blk.includes('mystery'))p.push(`покупка ${fm(S.buy)} лей`);$('parSum').textContent=p.length?p.join(' · '):'не влияют на расчёт'}
   const n=skuMix();$('skuNote').textContent=(hs?`В среднем ${fm(skuEff(),1)} SKU на точку: малых точек ${fm(n[0])}, средних ${fm(n[1])}, крупных ${fm(n[2])}. `:'')+(!hs&&!hc?'SKU и категории не влияют на расчёт: в выбранных блоках нет проверки по SKU и полкам.':!hs?'SKU не влияют: в выбранных блоках нет проверки наличия и цен по SKU.':!hc?'Категории не влияют: нет фото полки и доли полки.':'')}
  $('amv').textContent=fm(amin(),1)+' мин';$('prv').textContent=fm(aproc(),1)+' мин';
  $('ownBox').classList.toggle('hide',S.exe!=='own');$('agBox').classList.toggle('hide',S.exe!=='ag');
  $('fDay').classList.toggle('hide',S.pay!=='d');$('fPt').classList.toggle('hide',S.pay!=='p');
 }
-function fillInputs(){for(const k of NUM.concat(['base','pay','vat']))if($(k))$(k).value=S[k];$('man').value=S.man;$('smpv').textContent=S.smp+'%'}
+function fillInputs(){for(const k of NUM.concat(['base','pay','vat','agPay']))if($(k))$(k).value=S[k];$('man').value=S.man;$('smpv').textContent=S.smp+'%'}
 
 function calc(){
  const AM=amin(),W=S.hrs*60;
@@ -406,7 +430,7 @@ function calc(){
   L['Контрольные визиты']=field*S.ctrl/100;
   L['Координатор']=AD*S.coH*S.coR;
  }else{
-  L['Аутсорс-команда']=S.agN*S.agF*eur;
+  L['Аутсорс-команда']=(S.agPay==='p'?P*S.agP:S.agN*S.agF)*eur;
   L['Контрольные визиты']=L['Аутсорс-команда']*S.ctrl/100;
   L['Координатор']=S.agN*2*S.coR;
  }
@@ -420,7 +444,8 @@ function calc(){
  const bud=S.agV*S.agS/(100-S.agS),vis=Math.max(1,Math.ceil(AM/bud-0.05)),ppd=S.agR/vis,agDays=P/(Math.max(1,S.agN)*ppd),agNeed=Math.max(1,Math.ceil(P/(ppd*S.dl)));
  return {buy,P0f:full,bud,vis,ppd,agDays,agNeed,rows,P,AD,KM,NT,L,eh,cost0,ovh,cost,price,vat,total:price+vat,aud};
 }
-function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей'}
+function pb(R){return Math.max(1,Math.round(R.P*(1-Math.min(60,Math.max(0,S.nbP))/100)))}
+function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей MDL'}
 function render(){
  aggregate();renderScope();
  const R=calc();
@@ -428,10 +453,12 @@ function render(){
   :S.cov==='clp'?`База клиента ${fm(Math.min(S.clN,full))} + ${S.potP}% из ${fm(Math.max(0,full-S.clN))} точек рынка вне его базы ${S.smp<100?', выборка '+S.smp+'%':''} = ${fm(R.P)} точек (весь рынок по фильтрам: ${fm(full)}).`
   :S.man?`Ручной объём: ${fm(R.P)} точек (дни и км пересчитаны пропорционально базе).`:`В базе по фильтрам: ${fm(Math.round(R.P/(S.smp/100)))} точек, в аудит идёт ${fm(R.P)} (${S.smp}%).`;
  $('pinfo').textContent=pinfo+(S.cov!=='all'&&S.clN>full?` Внимание: база клиента (${fm(S.clN)}) больше, чем точек рынка в выбранных районах и форматах (${fm(full)}). Укажите базу клиента только в этих районах; пока взято ${fm(full)}.`:'');
+ {const fd=S.exe==='own'?Math.ceil(R.AD/Math.max(1,R.aud)):Math.ceil(R.agDays);$('mbT').textContent=money(CL?R.price:R.total);$('mbS').textContent=`${fm(R.P)} точек · ${fm(amin(),0)} мин · ${fm(fd)} дн.`;
+  $('tblSum').textContent=`${fm(R.rows?R.rows.filter(r=>r.P>0).length:0)} районов · ${fm(R.P)} точек · ${fm(R.AD,1)} человеко-дней`}
  if(CL){renderClient(R);save();return}
  $('tLbl').textContent='Цена для клиента'+(+S.vat?' с НДС':', без НДС');
  $('tot').textContent=money(R.total);
- $('tSub').textContent=R.P?`${money(R.total/R.P)} за точку · себестоимость ${money(R.cost)}`:'Выберите районы и каналы';
+ $('tSub').textContent=R.P?`${money(R.total/pb(R))} за оплачиваемую точку · себестоимость ${money(R.cost)}`:'Выберите районы и каналы';
  const k=S.exe==='own'?[[fm(R.P),'точек'],[fm(R.AD,1),'человеко-дней'],[fm(R.aud),'аудиторов на срок '+S.dl+' дн.'],[fm(Math.round(R.KM)),'км, ночёвок '+fm(R.NT)]]
   :[[fm(R.P),'точек'],[fm(R.aud),'исполнителей'],[fm(Math.ceil(R.agDays)),'рабочих дней на проект'],[fm(R.ppd,1),'точек в день на исполнителя']];
  $('kp').innerHTML=k.map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
@@ -451,11 +478,11 @@ function render(){
  const reg=S.reg.length===4?'вся страна':(S.reg.join(', ')||'выбранные районы');
  $('txt').textContent=[`Смета: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()} (${S.fmt.length} форматов); ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
   `Объём: ${fm(R.P)} точек, ${fm(amin(),1)} мин в точке.`+(BL.some(b=>b[4]==='sku'&&S.blk.includes(b[0]))?` SKU: портфель ${S.sku}, в точке в среднем ${fm(skuEff(),1)} (малая ${S.skS}, средняя ${S.skM}, крупная ${S.skL}).`:''),`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
-  S.exe==='own'?`Поле: ${fm(R.AD,1)} человеко-дней, ${R.aud} аудитор(ов) на ${S.dl} раб. дн., ${fm(Math.round(R.KM))} км, ночёвок ${fm(R.NT)}.`:`Поле: аутсорс-команда, ${S.agN} исполнителей по ${fm(R.P/Math.max(1,S.agN))} точек, аудит ${S.agS}% времени в точке (${fm(Math.min(amin(),R.bud),1)} мин к визиту), ${fm(R.ppd,1)} точек в день, срок около ${fm(Math.ceil(R.agDays))} раб. дн.`,
+  S.exe==='own'?`Поле: ${fm(R.AD,1)} человеко-дней, ${R.aud} аудитор(ов) на ${S.dl} раб. дн., ${fm(Math.round(R.KM))} км, ночёвок ${fm(R.NT)}.`:`Поле: аутсорс-команда, ${S.agN} исполнителей по ${fm(R.P/Math.max(1,S.agN))} точек, оплата ${S.agPay==='p'?S.agP+' € за точку':S.agF+' € за проект каждому'}, аудит ${S.agS}% времени в точке (${fm(Math.min(amin(),R.bud),1)} мин к визиту), ${fm(R.ppd,1)} точек в день, срок около ${fm(Math.ceil(R.agDays))} раб. дн.`,
   `Эксперты: ${fm(R.eh,0)} ч (подготовка, анализ, отчёт).`,'',
   ...ent.map(([n,v])=>`${n}: ${money(v)}`),
   `Накладные ${S.ovh}%: ${money(R.ovh)}`,`Себестоимость: ${money(R.cost)}`,...(R.buy?[`Закупка товара по чекам: ${money(R.buy)}`]:[]),`Цена без НДС: ${money(R.price)}`,...(+S.vat?[`НДС 20%: ${money(R.vat)}`,`Итого с НДС: ${money(R.total)}`]:[]),
-  R.P?`За точку: ${money(R.total/R.P)}`:'',`Курс: ${S.eur} лей за 1 €.`].join('\n');
+  R.P?`За оплачиваемую точку: ${money(R.total/pb(R))} (оплачиваются около ${fm(pb(R))} точек: минус ${S.nbP}% закрытых и не подходящих под формат клиента).`:'',`Курс: ${S.eur} лей за 1 €.`].join('\n');
  save();
 }
 function covT(){return S.cov==='cl'?'; охват: база клиента ('+fm(S.clN)+' точек)'+(S.smp<100?', выборка '+S.smp+'%':''):S.cov==='clp'?'; охват: база клиента ('+fm(S.clN)+') + '+S.potP+'% точек рынка вне базы'+(S.smp<100?', выборка '+S.smp+'%':''):(S.smp<100&&!S.man?'; выборка '+S.smp+'%':'')}
@@ -464,7 +491,7 @@ function renderClient(R){
   .map(([n,ks])=>[n,ks.reduce((a,k)=>a+(R.L[k]||0),0)]).concat([['Закупка товара по чекам',R.buy]]).filter(x=>x[1]>0.5),mx=Math.max(1,...G.map(x=>x[1]));
  const fd=Math.ceil(R.AD/Math.max(1,R.aud));
  $('tLbl').textContent='Стоимость проекта без НДС';$('tot').textContent=money(R.price);
- $('tSub').textContent=R.P?`С НДС 20%: ${money(R.price+vat)} · за точку ${money(R.price/R.P)} без НДС`:'Выберите районы и форматы';
+ $('tSub').textContent=R.P?`С НДС 20%: ${money(R.price+vat)} · за проработанную точку ${money(R.price/pb(R))} без НДС`:'Выберите районы и форматы';
  $('kp').innerHTML=[[fm(R.P),'точек'],[fm(amin(),0)+' мин','в одной точке'],[fm(R.aud),'аудиторов в поле'],[fm(fd),'рабочих дней поля']].map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
  $('bars').innerHTML=G.map(([n,v])=>`<div class="r"><span>${esc(n)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="v">${money(v)}</span></div>`).join('');
  $('tls').innerHTML=[['Без НДС',R.price],['НДС 20%',vat],['Итого с НДС',R.price+vat]].map((x,i)=>`<div class="tl${i===2?' s':''}"><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('');
@@ -475,7 +502,7 @@ function renderClient(R){
  $('txt').textContent=[`Полевой аудит: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()}; ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
   `Объём: ${fm(R.P)} точек, около ${fm(amin(),0)} мин в точке.`+(BL.some(b=>b[4]==='sku'&&S.blk.includes(b[0]))?` SKU: в точке в среднем ${fm(skuEff(),0)} из портфеля ${S.sku}.`:''),`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
   `Поле: ${R.aud} аудитор(ов), около ${fm(fd)} рабочих дней.`,'',...G.map(([n,v])=>`${n}: ${money(v)}`),'',
-  `Стоимость без НДС: ${money(R.price)}`,`НДС 20%: ${money(vat)}`,`Итого с НДС: ${money(R.price+vat)}`,R.P?`За точку без НДС: ${money(R.price/R.P)}`:'',
+  `Стоимость без НДС: ${money(R.price)}`,`НДС 20%: ${money(vat)}`,`Итого с НДС: ${money(R.price+vat)}`,R.P?`Оплата по факту: только проработанные точки, которые подходят под ваш ассортимент (ожидаемо около ${fm(pb(R))} из ${fm(R.P)}). Цена за такую точку без НДС: ${money(R.price/pb(R))}.`:'',
   S.cur==='EUR'?`Курс: ${S.eur} лей за 1 €.`:'','Расчёт предварительный, точный объём и состав согласуем до начала работ.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
 }
 function bind(){
@@ -484,6 +511,7 @@ function bind(){
   else if(p==='typ'){const i=+v;S.typ=S.typ.includes(i)?S.typ.filter(x=>x!==i):S.typ.concat(i)}
   else if(p==='prof'){if(v==='own')return;
    if(v==='all')S.profs=['all'];else{S.profs=S.profs.filter(k=>k!=='all');S.profs=S.profs.includes(v)?S.profs.filter(k=>k!==v):S.profs.concat(v);if(!S.profs.length)S.profs=['all']}
+   if(!S.profs.includes('all')){S.cat=S.profs.length;fillInputs()}
    S.edit=false;S.fmt=profFmt(S.profs)}
   else if(b.parentElement.dataset.ch){const c=b.parentElement.dataset.ch,cf=F.filter(f=>f[2]===c).map(f=>f[0]);
    if(v==='_all')S.fmt=[...new Set(S.fmt.concat(cf))];else if(v==='_none')S.fmt=S.fmt.filter(x=>!cf.includes(x));else S.fmt=S.fmt.includes(v)?S.fmt.filter(x=>x!==v):S.fmt.concat(v);S.edit=true}
@@ -500,7 +528,7 @@ function bind(){
  document.addEventListener('input',e=>{const id=e.target.id;
   if(NUM.includes(id)){const v=parseFloat(e.target.value);if(isNaN(v))return;S[id]=v;if(id==='smp')$('smpv').textContent=v+'%'}
   else if(id==='man')S.man=e.target.value;
-  else if(['base','pay','vat'].includes(id))S[id]=e.target.value;else return;
+  else if(['base','pay','vat','agPay'].includes(id))S[id]=e.target.value;else return;
   render()});
  $('rst').addEventListener('click',()=>{const keep={who:S.who,reg:S.reg,dist:S.dist,typ:S.typ,profs:S.profs,edit:S.edit,fmt:S.fmt,tt:S.tt,pl:S.pl,st:S.st,aud:S.aud,blk:S.blk,sku:S.sku,skS:S.skS,skM:S.skM,skL:S.skL,cat:S.cat,svP:S.svP,exe:S.exe,cur:S.cur,smp:S.smp,man:S.man};S=Object.assign({},DEF,AUD[S.aud]||AUD.srez,keep);fillInputs();render()});
  $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('cpm').textContent='Скопировано'}catch(e){$('cpm').textContent='Не удалось: выделите текст ниже и скопируйте'}});
@@ -508,6 +536,54 @@ function bind(){
 if(CL){document.body.classList.add('client');$('h2o').textContent='Срок';$('h2p').textContent='Ваш продукт';$('hp').textContent='Выберите, кто вы, ваш продукт, территорию и состав аудита: калькулятор подберёт подходящие точки, оценит объём работ и покажет стоимость проекта с НДС и без.';$('tLbl').textContent='';}
 fetch('data.json').then(r=>r.json()).then(j=>{F=j.f;TT=j.tt;PL=j.pl;D=j.d;PT=j.p;load();fillInputs();bind();render();$('load').remove();$('app').classList.remove('hide')})
  .catch(e=>{$('load').textContent='Не удалось загрузить данные: '+e.message});
+// ---- sample report (illustrative, fictional numbers) ----
+const LV=[['ceo','Собственник / CEO'],['cd','Коммерческий директор'],['sv','Супервайзер'],['ag','Торговый агент']];
+let RLV='ceo';
+function rng(seed){let x=seed%2147483647;if(x<=0)x+=2147483646;return()=>(x=x*16807%2147483647)/2147483647}
+function rbar(label,v,max,txt){const w=Math.max(2,Math.round(100*v/max));return `<div class="rb"><span>${esc(label)}</span><i style="width:${w}%"></i><b>${txt}</b></div>`}
+function kpi(v,l){return `<div class="rk"><b>${v}</b><span>${esc(l)}</span></div>`}
+function report(){
+ const R=calc(),a=S.aud==='own'?(S.blk.includes('mystery')?'ms':S.blk.includes('rep')?'sctp':S.blk.some(k=>['matrix','price','share'].includes(k))?'scd':'srez'):S.aud;
+ const ds=D.map((d,di)=>({n:d.n.replace('mun. ',''),c:AGG.byD[di]})).filter((d,i)=>S.dist.includes(D[i].n)&&d.c>0);
+ const tot=ds.reduce((x,d)=>x+d.c,0)||1,r=rng(Math.round(R.P)*7+ds.length*131+a.length);
+ const P=Math.max(1,Math.round(R.P)),pct=(lo,hi)=>Math.round(lo+(hi-lo)*r());
+ const reg=ds.map(d=>({n:d.n,p:Math.max(1,Math.round(P*d.c/tot)),nd:pct(35,80),oos:pct(4,22),pi:pct(96,118),cl:pct(3,12),nw:pct(2,9),sv:pct(55,92)})).sort((x,y)=>y.p-x.p);
+ const top=reg.slice(0,8),A=(k)=>Math.round(reg.reduce((x,d)=>x+d[k]*d.p,0)/reg.reduce((x,d)=>x+d.p,0)||0);
+ const nd=A('nd'),oos=A('oos'),pi=A('pi'),cl=A('cl'),nw=A('nw'),sv=A('sv');
+ const brand='Ваш бренд',skuN=Math.round(skuEff?skuEff():10)||10;
+ const T={srez:'Срез территории',scd:'Store Check «всухую»',sctp:'Store Check с ТП',ms:'Тайный покупатель'}[a];
+ let h=`<p class="note">Пример того, как выглядит отчёт по вашему расчёту: ${esc(T)}, ${fm(P)} точек, ${ds.length} район(ов). Цифры условные, для иллюстрации.</p>`;
+ const L=RLV;
+ if(L==='ceo'){
+  h+='<h3>Главное на одной странице</h3><div class="rks">';
+  if(a==='srez')h+=kpi(fm(P),'точек проверено')+kpi(cl+'%','закрылись')+kpi(fm(Math.round(P*nw/100)),'новых точек найдено')+kpi(pct(25,55)+'%','точек рынка вне вашей базы');
+  else if(a==='ms')h+=kpi(sv+'%','стандарт сервиса')+kpi(pct(60,90)+'%','продавец рекомендовал ваш бренд')+kpi(pi+'%','цена к рекомендованной')+kpi(oos+'%','отказ «нет в наличии»');
+  else h+=kpi(nd+'%','точек, где есть '+brand)+kpi(oos+'%','out-of-stock по матрице')+kpi(pi+'%','цена к рекомендованной')+kpi(pct(12,35)+'%','доля полки');
+  h+='</div><h3>Где теряем продажи</h3>'+top.slice(0,5).map(d=>rbar(d.n,a==='srez'?d.cl:d.oos,30,(a==='srez'?d.cl:d.oos)+'%')).join('');
+  h+=`<h3>Три решения</h3><ol class="rl"><li>${a==='srez'?'Передать '+fm(Math.round(P*nw/100))+' новых точек в работу отделу продаж':'Закрыть out-of-stock в '+esc(top[0]?.n||'')+': '+top[0]?.oos+'% точек без товара'}</li><li>${a==='sctp'?'Пересмотреть маршруты: '+pct(10,25)+'% визитов ТП формальные':'Выровнять цены: в '+pct(15,35)+'% точек цена выше рекомендованной более чем на 10%'}</li><li>Повторный аудит через 3 месяца, чтобы увидеть эффект</li></ol>`;
+ }else if(L==='cd'){
+  h+='<h3>По районам</h3><div class="scroll"><table><tr><th>Район</th><th>Точек</th>'+(a==='srez'?'<th>Закрылись</th><th>Новые</th>':a==='ms'?'<th>Сервис</th><th>Цена</th>':'<th>Есть бренд</th><th>OOS</th><th>Цена</th>')+'</tr>'+
+   top.map(d=>`<tr><td>${esc(d.n)}</td><td>${fm(d.p)}</td>`+(a==='srez'?`<td>${d.cl}%</td><td>${fm(Math.round(d.p*d.nw/100))}</td>`:a==='ms'?`<td>${d.sv}%</td><td>${d.pi}%</td>`:`<td>${d.nd}%</td><td>${d.oos}%</td><td>${d.pi}%</td>`)+'</tr>').join('')+'</table></div>';
+  if(a==='sctp')h+='<h3>Команда</h3>'+['ТП 1','ТП 2','ТП 3','ТП 4'].map(t=>{const v=pct(55,95);return rbar(t,v,100,'визит по стандарту '+v+'%')}).join('');
+  else h+='<h3>Каналы</h3>'+[['Магазины у дома',pct(30,70)],['Супермаркеты',pct(60,95)],['HoReCa',pct(10,40)],['АЗС',pct(20,60)]].map(([n,v])=>rbar(n,v,100,v+'%')).join('');
+  h+='<p class="note">Выгрузка по каждой точке: Excel и карта.</p>';
+ }else if(L==='sv'){
+  const d=top[0]||{n:'Район'};h+=`<h3>Территория: ${esc(d.n)}</h3><div class="rks">`+kpi(fm(Math.min(d.p||25,25)),'точек в маршрутах')+kpi(pct(3,9),'точек с проблемой сегодня')+kpi(pct(70,95)+'%','визитов по стандарту')+'</div>';
+  h+='<h3>Точки, где нужно действие</h3><div class="scroll"><table><tr><th>Точка</th><th>Что не так</th><th>Кому</th></tr>'+
+   [['Магазин у дома, '+d.n,a==='srez'?'Точка закрыта, убрать из маршрута':'Нет 3 SKU из матрицы','ТП 2'],['Супермаркет, '+d.n,a==='ms'?'Продавец не знает новинку':'Цена выше рекомендованной на 14%','ТП 1'],['Кафе, '+d.n,a==='srez'?'Новая точка, не в базе':'Нет POS-материалов','ТП 3'],['Минимаркет, '+d.n,'Доля полки ниже конкурента','ТП 2']].map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${x[2]}</td></tr>`).join('')+'</table></div>';
+ }else{
+  const d=top[0]||{n:'Район'};h+=`<h3>Маршрут на сегодня: ${pct(18,28)} точек</h3><p class="note">Задачи по итогам аудита, на телефоне агента.</p><ol class="rl">`+
+   [`Магазин у дома, ${d.n}: поставить ${Math.min(3,skuN)} SKU, которых нет на полке`,`Супермаркет, ${d.n}: поправить ценник, цена выше рекомендованной`,`Кафе, ${d.n}: новая точка, предложить первый заказ`,`Минимаркет, ${d.n}: повесить POS, выкладка на уровне глаз`].map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+ }
+ $('rpb').innerHTML=h;$('rpt').innerHTML=LV.map(([k,n])=>chip(k,n,RLV===k)).join('');
+}
+
+$('rpo').addEventListener('click',()=>{report();$('rp').classList.remove('hide')});
+$('rpx').addEventListener('click',()=>$('rp').classList.add('hide'));
+$('rp').addEventListener('click',e=>{if(e.target.id==='rp')$('rp').classList.add('hide');const b=e.target.closest('#rpt button');if(b){e.stopPropagation();RLV=b.dataset.v;report()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rp').classList.add('hide')});
+$('exA').addEventListener('click',()=>document.querySelectorAll('details.g').forEach(d=>d.open=true));
+$('coA').addEventListener('click',()=>document.querySelectorAll('details.g').forEach(d=>d.open=false));
 }
 </script>
 </body>
