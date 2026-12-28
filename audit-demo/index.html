@@ -312,13 +312,26 @@ function vVisit(p){
  const entFields=(pre,ent)=>`<label for="${pre}i">${t('idno')}</label><div class="row" style="gap:8px"><input id="${pre}i" inputmode="numeric" maxlength="16" placeholder="${t('d13')}" style="flex:1"><button type="button" class="btn ghost sm" id="${pre}f" data-fill="${pre}" style="width:auto">${t('fill')}</button></div><div class="hint" id="${pre}w">${t('where')} ${t('regDemo')}</div><label for="${pre}e">${t('ent')}</label><input id="${pre}e" value="${esc(ent||'')}"><label class="ck"><input type="checkbox" id="${pre}u"> ${t('unknown')}</label>`;
 // Код: предупреждение, если не 13 цифр (не блокирует), и подстановка названия из госреестра
 // Поиск по справочнику фирм из госреестра (reg/NN.json по двум последним цифрам кода, рядом со страницей)
+// Госреестр: открытая Google-таблица Тима (лист «Все фирмы», все формы, включая II). Если таблица недоступна, берём встроенный справочник reg/ (только фирмы).
+const GS_ID='1W0apKuoS_BXkzOQhU8D8gJmBWEtjeGPIFTLFJJsGEHY',GS_TAB='Все фирмы',GSC={};
+const STT={'Действует':['действует','active','activă'],'Ликвидирована':['ликвидирована','liquidated','lichidată'],'Несостоятельность':['НЕСОСТОЯТЕЛЬНОСТЬ: уточните, кто сейчас работает в точке','INSOLVENCY: find out who runs the outlet now','INSOLVABILITATE: aflați cine activează acum în punct'],
+ 'Несостоятельность (план)':['несостоятельность, идёт план восстановления','insolvency, recovery plan under way','insolvabilitate, plan de restructurare'],'В процессе ликвидации':['В ПРОЦЕССЕ ЛИКВИДАЦИИ: уточните, кто сейчас работает в точке','BEING LIQUIDATED: find out who runs the outlet now','ÎN PROCES DE LICHIDARE: aflați cine activează acum în punct'],
+ 'Проверить: временный администратор':['временный администратор: офис проверит','provisional administrator: the office will check','administrator provizoriu: oficiul va verifica'],'Реорганизация':['реорганизация','reorganisation','reorganizare']};
+async function sheetFind(code){if(code in GSC)return GSC[code];const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+ try{const q=encodeURIComponent("select A,B,C,D,E,F where A='"+code+"'");const r=await fetch('https://docs.google.com/spreadsheets/d/'+GS_ID+'/gviz/tq?tqx=out:json&headers=1&sheet='+encodeURIComponent(GS_TAB)+'&tq='+q,{signal:ac.signal});
+  if(!r.ok)throw 0;const x=await r.text(),j=JSON.parse(x.slice(x.indexOf('(')+1,x.lastIndexOf(')')));if(j.status==='error')throw 0;
+  const row=(j.table.rows||[])[0];const c=k=>row&&row.c[k]?String(row.c[k].f??row.c[k].v??''):'';
+  return GSC[code]=row?{n:c(1),st:c(3),liq:c(4)}:''}catch(e){return null}finally{clearTimeout(tm)}}
 const REGC={};async function regFind(code){const k=code.slice(-2).padStart(2,'0');try{if(!REGC[k]){const r=await fetch('reg/'+k+'.json');if(!r.ok)throw 0;REGC[k]=await r.json()}return REGC[k][code]||''}catch(e){return null}}
 function bindEnt(pre){const i=$('#'+pre+'i');if(!i)return;const w=$('#'+pre+'w'),e=$('#'+pre+'e'),base=w.textContent;
  const chk=()=>{const v=i.value.trim();w.classList.remove('bad');if(!v){w.textContent=base;return}if(!/^\d+$/.test(v)){w.textContent=t('onlyDig');w.classList.add('bad');return}w.textContent=v.length===13?base:t('len13').replace('{n}',v.length);if(v.length!==13)w.classList.add('bad')};
  const fill=async()=>{const v=i.value.trim();if(!v)return;let n=REG[v];
-  if(!n&&/^\d+$/.test(v)){w.textContent=t('regWait');w.classList.remove('bad');const r=await regFind(v);if(i.value.trim()!==v)return;if(r===null){w.textContent=t('regOff');w.classList.add('bad');return}n=r}
+  let st='';
+  if(!n&&/^\d+$/.test(v)){w.textContent=t('regWait');w.classList.remove('bad');const g=await sheetFind(v);if(i.value.trim()!==v)return;
+   if(g){n=g.n;st=g.st;if(g.liq)n=[g.n,g.liq]}else{const r=await regFind(v);if(i.value.trim()!==v)return;if(r===null&&g===null){w.textContent=t('regOff');w.classList.add('bad');return}n=r||''}}
   let liq='';if(Array.isArray(n)){liq=n[1];n=n[0]}
-  if(n){e.value=n;w.textContent=t('regOk')+': '+n+' · '+(liq?t('stLiq').replace('{d}',liq):t('stAct'))+(v.length!==13?' · '+t('len13').replace('{n}',v.length):'');w.classList.toggle('bad',!!liq)}else{w.textContent=t('regNo');w.classList.add('bad')}};
+  const sl=liq?t('stLiq').replace('{d}',liq):st&&STT[st]?(STT[st][LANGS.indexOf(L)]||STT[st][0]):st||t('stAct'),bad=!!liq||(!!st&&st!=='Действует');
+  if(n){e.value=n;w.textContent=t('regOk')+': '+n+' · '+sl+(v.length!==13?' · '+t('len13').replace('{n}',v.length):'');w.classList.toggle('bad',bad)}else{w.textContent=t('regNo');w.classList.add('bad')}};
  i.addEventListener('input',()=>{chk();if(/^\d{13}$/.test(i.value.trim()))fill()});$('#'+pre+'f').addEventListener('click',fill)}
  const ty=p&&typeOf(p);
  app.innerHTML=`<div class="top"><div class="row"><button class="btn ghost sm" id="back">${t('back')}</button><span class="sp"></span>${langBar()}</div></div>
