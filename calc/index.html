@@ -484,6 +484,7 @@ function bind(){
   else if(p==='typ'){const i=+v;S.typ=S.typ.includes(i)?S.typ.filter(x=>x!==i):S.typ.concat(i)}
   else if(p==='prof'){if(v==='own')return;
    if(v==='all')S.profs=['all'];else{S.profs=S.profs.filter(k=>k!=='all');S.profs=S.profs.includes(v)?S.profs.filter(k=>k!==v):S.profs.concat(v);if(!S.profs.length)S.profs=['all']}
+   if(!S.profs.includes('all')){S.cat=S.profs.length;fillInputs()}
    S.edit=false;S.fmt=profFmt(S.profs)}
   else if(b.parentElement.dataset.ch){const c=b.parentElement.dataset.ch,cf=F.filter(f=>f[2]===c).map(f=>f[0]);
    if(v==='_all')S.fmt=[...new Set(S.fmt.concat(cf))];else if(v==='_none')S.fmt=S.fmt.filter(x=>!cf.includes(x));else S.fmt=S.fmt.includes(v)?S.fmt.filter(x=>x!==v):S.fmt.concat(v);S.edit=true}
