@@ -74,6 +74,15 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .client .int{display:none!important}
 .warn{background:#fff3c4;color:#5b4300;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
 #load{padding:30px;text-align:center;color:var(--mut)}
+.rp{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+.rpc{background:var(--card);color:var(--ink);border-radius:16px;max-width:760px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:rpi .25s ease}
+@keyframes rpi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rph{display:flex;justify-content:space-between;align-items:center}.rph h2{margin:0}
+.rks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.rk{background:var(--bg);border-radius:12px;padding:12px}.rk b{display:block;font-size:24px}.rk span{color:var(--mut);font-size:13px}
+.rb{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}.rb i{display:block;height:12px;border-radius:6px;background:var(--acc)}.rb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{padding-left:20px;line-height:1.5}
+.rpc td,.rpc th{text-align:left;white-space:normal}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -85,6 +94,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <div id="load">Загружаю Базу ТТ…</div>
 <main id="app" class="hide">
 <div>
+<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn ghost" id="exA">Развернуть все</button><button class="btn ghost" id="coA">Свернуть все</button></div>
 <section>
 <h2>Для кого расчёт</h2>
 <div class="row" id="who"></div>
@@ -239,11 +249,12 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 </section>
 <section>
 <h2>Смета</h2>
-<div class="row"><button class="btn" id="cp">Скопировать смету</button><span class="note" id="cpm" style="align-self:center"></span></div>
+<div class="row"><button class="btn" id="cp">Скопировать смету</button><button class="btn ghost" id="rpo">Пример отчёта</button><span class="note" id="cpm" style="align-self:center"></span></div>
 <pre id="txt"></pre>
 </section>
 </div>
 </main>
+<div id="rp" class="rp hide" role="dialog" aria-modal="true" aria-label="Пример отчёта"><div class="rpc"><div class="rph"><h2>Пример отчёта</h2><button class="btn ghost" id="rpx" aria-label="Закрыть">✕</button></div><div class="row" id="rpt"></div><div id="rpb"></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -356,10 +367,11 @@ function renderScope(){
  $('aud').innerHTML=Object.entries(AUD).map(([k,a])=>chip(k,a.n,S.aud===k,WHO[S.who].rec[0]===k?'<em>рекомендуем</em>':'')).join('')+chip('own','Свои настройки',S.aud==='own');
  const oo=S.blk.filter(x=>OWN_ONLY.has(x));
  $('exe').innerHTML=chip('own','Свои аудиторы',S.exe==='own')+chip('ag','Аутсорс-команда',S.exe==='ag',oo.length?`<em>нельзя с: ${esc(oo.map(bname).join(', '))}</em>`:'').replace('class="chip"',oo.length?'disabled class="chip"':'class="chip"');
- $('cur').innerHTML=['MDL','EUR'].map(c=>chip(c,c==='MDL'?'в леях':'в евро',S.cur===c)).join('');
+ $('cur').innerHTML=['MDL','EUR'].map(c=>chip(c,c==='MDL'?'MDL (лей)':'EUR (€)',S.cur===c)).join('');
  $('adesc').textContent=S.aud==='own'?'Свой набор блоков.':AUD[S.aud].d;
+ const OPENB=new Set([...document.querySelectorAll('#blk details[open]')].map(x=>x.dataset.g));
  $('blk').innerHTML=BLK.map(([g,bs])=>{const on=bs.filter(b=>b[5]||S.blk.includes(b[0])),m=on.reduce((a,b)=>a+b[2]*bmult(b),0);
-  return `<details class="g"${on.length?' open':''}><summary>${esc(g)}<span>${on.length} из ${bs.length} · ${fm(m,1)} мин</span></summary><div class="row" data-bg="1">`+
+  return `<details class="g" data-g="${esc(g)}"${OPENB.has(g)?' open':''}><summary>${esc(g)}<span>${on.length} из ${bs.length} · ${fm(m,1)} мин</span></summary><div class="row" data-bg="1">`+
   bs.map(b=>{const m=b[2]*bmult(b),x=b[5]?' (всегда)':'',w=b[5]?'':why(b[0]);return chip(b[0],b[1]+x,!!(b[5]||S.blk.includes(b[0])),`<small>${m?fm(m,1)+' мин':'авто'}</small>`+(w?`<em>${esc(w)}</em>`:'')).replace('class="chip"',w?'disabled class="chip s"':'class="chip s"')}).join('')+'</div></details>'}).join('');
  $('fBuy').classList.toggle('hide',!S.blk.includes('mystery'));
  $('fSv').classList.toggle('hide',!S.blk.includes('survey'));
@@ -427,7 +439,7 @@ function calc(){
  const bud=S.agV*S.agS/(100-S.agS),vis=Math.max(1,Math.ceil(AM/bud-0.05)),ppd=S.agR/vis,agDays=P/(Math.max(1,S.agN)*ppd),agNeed=Math.max(1,Math.ceil(P/(ppd*S.dl)));
  return {buy,P0f:full,bud,vis,ppd,agDays,agNeed,rows,P,AD,KM,NT,L,eh,cost0,ovh,cost,price,vat,total:price+vat,aud};
 }
-function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей'}
+function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей MDL'}
 function render(){
  aggregate();renderScope();
  const R=calc();
@@ -516,6 +528,54 @@ function bind(){
 if(CL){document.body.classList.add('client');$('h2o').textContent='Срок';$('h2p').textContent='Ваш продукт';$('hp').textContent='Выберите, кто вы, ваш продукт, территорию и состав аудита: калькулятор подберёт подходящие точки, оценит объём работ и покажет стоимость проекта с НДС и без.';$('tLbl').textContent='';}
 fetch('data.json').then(r=>r.json()).then(j=>{F=j.f;TT=j.tt;PL=j.pl;D=j.d;PT=j.p;load();fillInputs();bind();render();$('load').remove();$('app').classList.remove('hide')})
  .catch(e=>{$('load').textContent='Не удалось загрузить данные: '+e.message});
+// ---- sample report (illustrative, fictional numbers) ----
+const LV=[['ceo','Собственник / CEO'],['cd','Коммерческий директор'],['sv','Супервайзер'],['ag','Торговый агент']];
+let RLV='ceo';
+function rng(seed){let x=seed%2147483647;if(x<=0)x+=2147483646;return()=>(x=x*16807%2147483647)/2147483647}
+function rbar(label,v,max,txt){const w=Math.max(2,Math.round(100*v/max));return `<div class="rb"><span>${esc(label)}</span><i style="width:${w}%"></i><b>${txt}</b></div>`}
+function kpi(v,l){return `<div class="rk"><b>${v}</b><span>${esc(l)}</span></div>`}
+function report(){
+ const R=calc(),a=S.aud==='own'?(S.blk.includes('mystery')?'ms':S.blk.includes('rep')?'sctp':S.blk.some(k=>['matrix','price','share'].includes(k))?'scd':'srez'):S.aud;
+ const ds=D.map((d,di)=>({n:d.n.replace('mun. ',''),c:AGG.byD[di]})).filter((d,i)=>S.dist.includes(D[i].n)&&d.c>0);
+ const tot=ds.reduce((x,d)=>x+d.c,0)||1,r=rng(Math.round(R.P)*7+ds.length*131+a.length);
+ const P=Math.max(1,Math.round(R.P)),pct=(lo,hi)=>Math.round(lo+(hi-lo)*r());
+ const reg=ds.map(d=>({n:d.n,p:Math.max(1,Math.round(P*d.c/tot)),nd:pct(35,80),oos:pct(4,22),pi:pct(96,118),cl:pct(3,12),nw:pct(2,9),sv:pct(55,92)})).sort((x,y)=>y.p-x.p);
+ const top=reg.slice(0,8),A=(k)=>Math.round(reg.reduce((x,d)=>x+d[k]*d.p,0)/reg.reduce((x,d)=>x+d.p,0)||0);
+ const nd=A('nd'),oos=A('oos'),pi=A('pi'),cl=A('cl'),nw=A('nw'),sv=A('sv');
+ const brand='Ваш бренд',skuN=Math.round(skuEff?skuEff():10)||10;
+ const T={srez:'Срез территории',scd:'Store Check «всухую»',sctp:'Store Check с ТП',ms:'Тайный покупатель'}[a];
+ let h=`<p class="note">Пример того, как выглядит отчёт по вашему расчёту: ${esc(T)}, ${fm(P)} точек, ${ds.length} район(ов). Цифры условные, для иллюстрации.</p>`;
+ const L=RLV;
+ if(L==='ceo'){
+  h+='<h3>Главное на одной странице</h3><div class="rks">';
+  if(a==='srez')h+=kpi(fm(P),'точек проверено')+kpi(cl+'%','закрылись')+kpi(fm(Math.round(P*nw/100)),'новых точек найдено')+kpi(pct(25,55)+'%','точек рынка вне вашей базы');
+  else if(a==='ms')h+=kpi(sv+'%','стандарт сервиса')+kpi(pct(60,90)+'%','продавец рекомендовал ваш бренд')+kpi(pi+'%','цена к рекомендованной')+kpi(oos+'%','отказ «нет в наличии»');
+  else h+=kpi(nd+'%','точек, где есть '+brand)+kpi(oos+'%','out-of-stock по матрице')+kpi(pi+'%','цена к рекомендованной')+kpi(pct(12,35)+'%','доля полки');
+  h+='</div><h3>Где теряем продажи</h3>'+top.slice(0,5).map(d=>rbar(d.n,a==='srez'?d.cl:d.oos,30,(a==='srez'?d.cl:d.oos)+'%')).join('');
+  h+=`<h3>Три решения</h3><ol class="rl"><li>${a==='srez'?'Передать '+fm(Math.round(P*nw/100))+' новых точек в работу отделу продаж':'Закрыть out-of-stock в '+esc(top[0]?.n||'')+': '+top[0]?.oos+'% точек без товара'}</li><li>${a==='sctp'?'Пересмотреть маршруты: '+pct(10,25)+'% визитов ТП формальные':'Выровнять цены: в '+pct(15,35)+'% точек цена выше рекомендованной более чем на 10%'}</li><li>Повторный аудит через 3 месяца, чтобы увидеть эффект</li></ol>`;
+ }else if(L==='cd'){
+  h+='<h3>По районам</h3><div class="scroll"><table><tr><th>Район</th><th>Точек</th>'+(a==='srez'?'<th>Закрылись</th><th>Новые</th>':a==='ms'?'<th>Сервис</th><th>Цена</th>':'<th>Есть бренд</th><th>OOS</th><th>Цена</th>')+'</tr>'+
+   top.map(d=>`<tr><td>${esc(d.n)}</td><td>${fm(d.p)}</td>`+(a==='srez'?`<td>${d.cl}%</td><td>${fm(Math.round(d.p*d.nw/100))}</td>`:a==='ms'?`<td>${d.sv}%</td><td>${d.pi}%</td>`:`<td>${d.nd}%</td><td>${d.oos}%</td><td>${d.pi}%</td>`)+'</tr>').join('')+'</table></div>';
+  if(a==='sctp')h+='<h3>Команда</h3>'+['ТП 1','ТП 2','ТП 3','ТП 4'].map(t=>{const v=pct(55,95);return rbar(t,v,100,'визит по стандарту '+v+'%')}).join('');
+  else h+='<h3>Каналы</h3>'+[['Магазины у дома',pct(30,70)],['Супермаркеты',pct(60,95)],['HoReCa',pct(10,40)],['АЗС',pct(20,60)]].map(([n,v])=>rbar(n,v,100,v+'%')).join('');
+  h+='<p class="note">Выгрузка по каждой точке: Excel и карта.</p>';
+ }else if(L==='sv'){
+  const d=top[0]||{n:'Район'};h+=`<h3>Территория: ${esc(d.n)}</h3><div class="rks">`+kpi(fm(Math.min(d.p||25,25)),'точек в маршрутах')+kpi(pct(3,9),'точек с проблемой сегодня')+kpi(pct(70,95)+'%','визитов по стандарту')+'</div>';
+  h+='<h3>Точки, где нужно действие</h3><div class="scroll"><table><tr><th>Точка</th><th>Что не так</th><th>Кому</th></tr>'+
+   [['Магазин у дома, '+d.n,a==='srez'?'Точка закрыта, убрать из маршрута':'Нет 3 SKU из матрицы','ТП 2'],['Супермаркет, '+d.n,a==='ms'?'Продавец не знает новинку':'Цена выше рекомендованной на 14%','ТП 1'],['Кафе, '+d.n,a==='srez'?'Новая точка, не в базе':'Нет POS-материалов','ТП 3'],['Минимаркет, '+d.n,'Доля полки ниже конкурента','ТП 2']].map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${x[2]}</td></tr>`).join('')+'</table></div>';
+ }else{
+  const d=top[0]||{n:'Район'};h+=`<h3>Маршрут на сегодня: ${pct(18,28)} точек</h3><p class="note">Задачи по итогам аудита, на телефоне агента.</p><ol class="rl">`+
+   [`Магазин у дома, ${d.n}: поставить ${Math.min(3,skuN)} SKU, которых нет на полке`,`Супермаркет, ${d.n}: поправить ценник, цена выше рекомендованной`,`Кафе, ${d.n}: новая точка, предложить первый заказ`,`Минимаркет, ${d.n}: повесить POS, выкладка на уровне глаз`].map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+ }
+ $('rpb').innerHTML=h;$('rpt').innerHTML=LV.map(([k,n])=>chip(k,n,RLV===k)).join('');
+}
+
+$('rpo').addEventListener('click',()=>{report();$('rp').classList.remove('hide')});
+$('rpx').addEventListener('click',()=>$('rp').classList.add('hide'));
+$('rp').addEventListener('click',e=>{if(e.target.id==='rp')$('rp').classList.add('hide');const b=e.target.closest('#rpt button');if(b){e.stopPropagation();RLV=b.dataset.v;report()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rp').classList.add('hide')});
+$('exA').addEventListener('click',()=>document.querySelectorAll('details.g').forEach(d=>d.open=true));
+$('coA').addEventListener('click',()=>document.querySelectorAll('details.g').forEach(d=>d.open=false));
 }
 </script>
 </body>
