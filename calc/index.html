@@ -162,6 +162,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <h3 class="int">Проект</h3>
 <div class="grid int">
 <label class="f">Контрольные визиты, % точек<input type="number" id="ctrl" min="0" max="100"></label>
+<label class="f int">Не оплачиваются (закрыты или не формат клиента), % точек<input type="number" id="nbP" min="0" max="60"></label>
 <label class="f">Подготовка (бриф, анкета, шаблон), ч<input type="number" id="setup" min="0"></label>
 <label class="f">Отчёт и выводы, ч (на малых проектах меньше)<input type="number" id="rep" min="0"></label>
 <label class="f">+ отчёт, ч на каждые 1000 точек<input type="number" id="rep1k" min="0"></label>
@@ -322,8 +323,8 @@ function bmult(b){return b[4]==='sku'?skuEff():b[4]==='cat'?S.cat:b[0]==='survey
 function amin(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[2]*bmult(b):0),0)}
 function aproc(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[3]*bmult(b):0),0)}
 const BASES={b:{n:'Бельцы',lat:47.7615,lon:27.929,d:'mun. Bălți'},c:{n:'Кишинёв',lat:47.0105,lon:28.8638,d:'mun. Chișinău'}};
-const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agPay:'f',agP:1.43,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
-const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agP','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
+const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,nbP:10,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agPay:'f',agP:1.43,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
+const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agP','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','nbP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
 let S,D,F,TT,PL,PT,AGG;
 const KEY='auditCalc.client.v1';
 const RV=2,RATE_KEYS=['dayR','ptR','diem','coH','coR','ofR','exR','ovh','mrg','eur','fuel','fp','amo','htl'];
@@ -443,6 +444,7 @@ function calc(){
  const bud=S.agV*S.agS/(100-S.agS),vis=Math.max(1,Math.ceil(AM/bud-0.05)),ppd=S.agR/vis,agDays=P/(Math.max(1,S.agN)*ppd),agNeed=Math.max(1,Math.ceil(P/(ppd*S.dl)));
  return {buy,P0f:full,bud,vis,ppd,agDays,agNeed,rows,P,AD,KM,NT,L,eh,cost0,ovh,cost,price,vat,total:price+vat,aud};
 }
+function pb(R){return Math.max(1,Math.round(R.P*(1-Math.min(60,Math.max(0,S.nbP))/100)))}
 function money(v){return S.cur==='EUR'?'€ '+fm(v/S.eur):fm(v)+' лей MDL'}
 function render(){
  aggregate();renderScope();
@@ -456,7 +458,7 @@ function render(){
  if(CL){renderClient(R);save();return}
  $('tLbl').textContent='Цена для клиента'+(+S.vat?' с НДС':', без НДС');
  $('tot').textContent=money(R.total);
- $('tSub').textContent=R.P?`${money(R.total/R.P)} за точку · себестоимость ${money(R.cost)}`:'Выберите районы и каналы';
+ $('tSub').textContent=R.P?`${money(R.total/pb(R))} за оплачиваемую точку · себестоимость ${money(R.cost)}`:'Выберите районы и каналы';
  const k=S.exe==='own'?[[fm(R.P),'точек'],[fm(R.AD,1),'человеко-дней'],[fm(R.aud),'аудиторов на срок '+S.dl+' дн.'],[fm(Math.round(R.KM)),'км, ночёвок '+fm(R.NT)]]
   :[[fm(R.P),'точек'],[fm(R.aud),'исполнителей'],[fm(Math.ceil(R.agDays)),'рабочих дней на проект'],[fm(R.ppd,1),'точек в день на исполнителя']];
  $('kp').innerHTML=k.map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
@@ -480,7 +482,7 @@ function render(){
   `Эксперты: ${fm(R.eh,0)} ч (подготовка, анализ, отчёт).`,'',
   ...ent.map(([n,v])=>`${n}: ${money(v)}`),
   `Накладные ${S.ovh}%: ${money(R.ovh)}`,`Себестоимость: ${money(R.cost)}`,...(R.buy?[`Закупка товара по чекам: ${money(R.buy)}`]:[]),`Цена без НДС: ${money(R.price)}`,...(+S.vat?[`НДС 20%: ${money(R.vat)}`,`Итого с НДС: ${money(R.total)}`]:[]),
-  R.P?`За точку: ${money(R.total/R.P)}`:'',`Курс: ${S.eur} лей за 1 €.`].join('\n');
+  R.P?`За оплачиваемую точку: ${money(R.total/pb(R))} (оплачиваются около ${fm(pb(R))} точек: минус ${S.nbP}% закрытых и не подходящих под формат клиента).`:'',`Курс: ${S.eur} лей за 1 €.`].join('\n');
  save();
 }
 function covT(){return S.cov==='cl'?'; охват: база клиента ('+fm(S.clN)+' точек)'+(S.smp<100?', выборка '+S.smp+'%':''):S.cov==='clp'?'; охват: база клиента ('+fm(S.clN)+') + '+S.potP+'% точек рынка вне базы'+(S.smp<100?', выборка '+S.smp+'%':''):(S.smp<100&&!S.man?'; выборка '+S.smp+'%':'')}
@@ -489,7 +491,7 @@ function renderClient(R){
   .map(([n,ks])=>[n,ks.reduce((a,k)=>a+(R.L[k]||0),0)]).concat([['Закупка товара по чекам',R.buy]]).filter(x=>x[1]>0.5),mx=Math.max(1,...G.map(x=>x[1]));
  const fd=Math.ceil(R.AD/Math.max(1,R.aud));
  $('tLbl').textContent='Стоимость проекта без НДС';$('tot').textContent=money(R.price);
- $('tSub').textContent=R.P?`С НДС 20%: ${money(R.price+vat)} · за точку ${money(R.price/R.P)} без НДС`:'Выберите районы и форматы';
+ $('tSub').textContent=R.P?`С НДС 20%: ${money(R.price+vat)} · за проработанную точку ${money(R.price/pb(R))} без НДС`:'Выберите районы и форматы';
  $('kp').innerHTML=[[fm(R.P),'точек'],[fm(amin(),0)+' мин','в одной точке'],[fm(R.aud),'аудиторов в поле'],[fm(fd),'рабочих дней поля']].map(x=>`<div><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
  $('bars').innerHTML=G.map(([n,v])=>`<div class="r"><span>${esc(n)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="v">${money(v)}</span></div>`).join('');
  $('tls').innerHTML=[['Без НДС',R.price],['НДС 20%',vat],['Итого с НДС',R.price+vat]].map((x,i)=>`<div class="tl${i===2?' s':''}"><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('');
@@ -500,7 +502,7 @@ function renderClient(R){
  $('txt').textContent=[`Полевой аудит: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()}; ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
   `Объём: ${fm(R.P)} точек, около ${fm(amin(),0)} мин в точке.`+(BL.some(b=>b[4]==='sku'&&S.blk.includes(b[0]))?` SKU: в точке в среднем ${fm(skuEff(),0)} из портфеля ${S.sku}.`:''),`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
   `Поле: ${R.aud} аудитор(ов), около ${fm(fd)} рабочих дней.`,'',...G.map(([n,v])=>`${n}: ${money(v)}`),'',
-  `Стоимость без НДС: ${money(R.price)}`,`НДС 20%: ${money(vat)}`,`Итого с НДС: ${money(R.price+vat)}`,R.P?`За точку без НДС: ${money(R.price/R.P)}`:'',
+  `Стоимость без НДС: ${money(R.price)}`,`НДС 20%: ${money(vat)}`,`Итого с НДС: ${money(R.price+vat)}`,R.P?`Оплата по факту: только проработанные точки, которые подходят под ваш ассортимент (ожидаемо около ${fm(pb(R))} из ${fm(R.P)}). Цена за такую точку без НДС: ${money(R.price/pb(R))}.`:'',
   S.cur==='EUR'?`Курс: ${S.eur} лей за 1 €.`:'','Расчёт предварительный, точный объём и состав согласуем до начала работ.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
 }
 function bind(){
