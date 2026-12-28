@@ -185,7 +185,9 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <div id="agBox" class="hide">
 <div class="grid" style="margin-top:14px">
 <label class="f">Исполнителей в команде<input type="number" id="agN" min="1"></label>
-<label class="f">Фикс исполнителю за проект, €<input type="number" id="agF" min="0"></label>
+<label class="f">Оплата исполнителю<select id="agPay"><option value="f">фикс за проект</option><option value="p">за точку</option></select></label>
+<label class="f" id="fAgF">Фикс исполнителю за проект, €<input type="number" id="agF" min="0"></label>
+<label class="f" id="fAgP">Цена за 1 точку, €<input type="number" id="agP" min="0" step="0.1"></label>
 <label class="f">Точек в дневном маршруте<input type="number" id="agR" min="1"></label>
 <label class="f">Обычный визит без аудита, мин<input type="number" id="agV" min="1"></label>
 <label class="f">Аудит, % от времени в точке<input type="number" id="agS" min="5" max="90"></label>
@@ -303,8 +305,8 @@ function bmult(b){return b[4]==='sku'?skuEff():b[4]==='cat'?S.cat:b[0]==='survey
 function amin(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[2]*bmult(b):0),0)}
 function aproc(){return BL.reduce((a,b)=>a+((b[5]||S.blk.includes(b[0]))?b[3]*bmult(b):0),0)}
 const BASES={b:{n:'Бельцы',lat:47.7615,lon:27.929,d:'mun. Bălți'},c:{n:'Кишинёв',lat:47.0105,lon:28.8638,d:'mun. Chișinău'}};
-const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
-const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
+const DEF={who:'dist',reg:['Север'],dist:null,typ:[0,1,2],profs:['spirit'],edit:false,fmt:null,tt:[0,1,2,3],pl:[0,1,2,3],cov:'all',clN:4000,potP:10,st:'a',smp:100,man:'',aud:'srez',blk:null,sku:100,skS:10,skM:25,skL:50,cat:1,svP:20,buy:0,spC:25,ridM:32,exe:'own',base:'b',pay:'d',dayR:572.0,ptR:57.2,diem:0.0,hrs:8,mvC:3,mvV:2,fuel:7.5,fp:30.03,amo:2.15,spH:70,spL:45,ovT:90,htl:858.0,trip:4,agN:10,agF:143.0,agPay:'f',agP:1.43,agS:30,agR:25,agV:14,coH:0.5,coR:214.5,ofR:171.6,exR:57.2,tech:0.0,ovh:0,mrg:0,eur:20,dl:10,vat:'0',cur:'MDL'};
+const NUM=['dayR','ptR','diem','hrs','mvC','mvV','fuel','fp','amo','spH','spL','ovT','htl','trip','agN','agF','agP','agS','agR','agV','coH','coR','ofR','exR','tech','ovh','mrg','eur','dl','smp','clN','potP','sku','skS','skM','skL','cat','svP','buy','spC','ridM','ctrl','setup','rep','rep1k'];
 let S,D,F,TT,PL,PT,AGG;
 const KEY='auditCalc.client.v1';
 const RV=2,RATE_KEYS=['dayR','ptR','diem','coH','coR','ofR','exR','ovh','mrg','eur','fuel','fp','amo','htl'];
@@ -358,13 +360,14 @@ function renderScope(){
   bs.map(b=>{const m=b[2]*bmult(b),x=b[5]?' (всегда)':'',w=b[5]?'':why(b[0]);return chip(b[0],b[1]+x,!!(b[5]||S.blk.includes(b[0])),`<small>${m?fm(m,1)+' мин':'авто'}</small>`+(w?`<em>${esc(w)}</em>`:'')).replace('class="chip"',w?'disabled class="chip s"':'class="chip s"')}).join('')+'</div></details>'}).join('');
  $('fBuy').classList.toggle('hide',!S.blk.includes('mystery'));
  $('fSv').classList.toggle('hide',!S.blk.includes('survey'));
+ $('fAgF').classList.toggle('hide',S.agPay==='p');$('fAgP').classList.toggle('hide',S.agPay!=='p');
  {const on=k=>BL.some(b=>b[4]===k&&S.blk.includes(b[0])),hs=on('sku'),hc=on('cat');['fSku','fSkS','fSkM','fSkL'].forEach(i=>$(i).classList.toggle('hide',!hs));$('fCat').classList.toggle('hide',!hc);
   const n=skuMix();$('skuNote').textContent=(hs?`В среднем ${fm(skuEff(),1)} SKU на точку: малых точек ${fm(n[0])}, средних ${fm(n[1])}, крупных ${fm(n[2])}. `:'')+(!hs&&!hc?'SKU и категории не влияют на расчёт: в выбранных блоках нет проверки по SKU и полкам.':!hs?'SKU не влияют: в выбранных блоках нет проверки наличия и цен по SKU.':!hc?'Категории не влияют: нет фото полки и доли полки.':'')}
  $('amv').textContent=fm(amin(),1)+' мин';$('prv').textContent=fm(aproc(),1)+' мин';
  $('ownBox').classList.toggle('hide',S.exe!=='own');$('agBox').classList.toggle('hide',S.exe!=='ag');
  $('fDay').classList.toggle('hide',S.pay!=='d');$('fPt').classList.toggle('hide',S.pay!=='p');
 }
-function fillInputs(){for(const k of NUM.concat(['base','pay','vat']))if($(k))$(k).value=S[k];$('man').value=S.man;$('smpv').textContent=S.smp+'%'}
+function fillInputs(){for(const k of NUM.concat(['base','pay','vat','agPay']))if($(k))$(k).value=S[k];$('man').value=S.man;$('smpv').textContent=S.smp+'%'}
 
 function calc(){
  const AM=amin(),W=S.hrs*60;
@@ -406,7 +409,7 @@ function calc(){
   L['Контрольные визиты']=field*S.ctrl/100;
   L['Координатор']=AD*S.coH*S.coR;
  }else{
-  L['Аутсорс-команда']=S.agN*S.agF*eur;
+  L['Аутсорс-команда']=(S.agPay==='p'?P*S.agP:S.agN*S.agF)*eur;
   L['Контрольные визиты']=L['Аутсорс-команда']*S.ctrl/100;
   L['Координатор']=S.agN*2*S.coR;
  }
@@ -451,7 +454,7 @@ function render(){
  const reg=S.reg.length===4?'вся страна':(S.reg.join(', ')||'выбранные районы');
  $('txt').textContent=[`Смета: ${a}`,`Заказчик: ${WHO[S.who].n}`,`Территория: ${reg}; районов ${R.rows.length}; фокус: ${profName()} (${S.fmt.length} форматов); ${S.st==='c'?'только действующие точки':'все незакрытые точки'}${covT()}.`,
   `Объём: ${fm(R.P)} точек, ${fm(amin(),1)} мин в точке.`+(BL.some(b=>b[4]==='sku'&&S.blk.includes(b[0]))?` SKU: портфель ${S.sku}, в точке в среднем ${fm(skuEff(),1)} (малая ${S.skS}, средняя ${S.skM}, крупная ${S.skL}).`:''),`Блоки: ${BL.filter(b=>!b[5]&&S.blk.includes(b[0])).map(b=>b[1]).join(', ')}.`,
-  S.exe==='own'?`Поле: ${fm(R.AD,1)} человеко-дней, ${R.aud} аудитор(ов) на ${S.dl} раб. дн., ${fm(Math.round(R.KM))} км, ночёвок ${fm(R.NT)}.`:`Поле: аутсорс-команда, ${S.agN} исполнителей по ${fm(R.P/Math.max(1,S.agN))} точек, аудит ${S.agS}% времени в точке (${fm(Math.min(amin(),R.bud),1)} мин к визиту), ${fm(R.ppd,1)} точек в день, срок около ${fm(Math.ceil(R.agDays))} раб. дн.`,
+  S.exe==='own'?`Поле: ${fm(R.AD,1)} человеко-дней, ${R.aud} аудитор(ов) на ${S.dl} раб. дн., ${fm(Math.round(R.KM))} км, ночёвок ${fm(R.NT)}.`:`Поле: аутсорс-команда, ${S.agN} исполнителей по ${fm(R.P/Math.max(1,S.agN))} точек, оплата ${S.agPay==='p'?S.agP+' € за точку':S.agF+' € за проект каждому'}, аудит ${S.agS}% времени в точке (${fm(Math.min(amin(),R.bud),1)} мин к визиту), ${fm(R.ppd,1)} точек в день, срок около ${fm(Math.ceil(R.agDays))} раб. дн.`,
   `Эксперты: ${fm(R.eh,0)} ч (подготовка, анализ, отчёт).`,'',
   ...ent.map(([n,v])=>`${n}: ${money(v)}`),
   `Накладные ${S.ovh}%: ${money(R.ovh)}`,`Себестоимость: ${money(R.cost)}`,...(R.buy?[`Закупка товара по чекам: ${money(R.buy)}`]:[]),`Цена без НДС: ${money(R.price)}`,...(+S.vat?[`НДС 20%: ${money(R.vat)}`,`Итого с НДС: ${money(R.total)}`]:[]),
@@ -501,7 +504,7 @@ function bind(){
  document.addEventListener('input',e=>{const id=e.target.id;
   if(NUM.includes(id)){const v=parseFloat(e.target.value);if(isNaN(v))return;S[id]=v;if(id==='smp')$('smpv').textContent=v+'%'}
   else if(id==='man')S.man=e.target.value;
-  else if(['base','pay','vat'].includes(id))S[id]=e.target.value;else return;
+  else if(['base','pay','vat','agPay'].includes(id))S[id]=e.target.value;else return;
   render()});
  $('rst').addEventListener('click',()=>{const keep={who:S.who,reg:S.reg,dist:S.dist,typ:S.typ,profs:S.profs,edit:S.edit,fmt:S.fmt,tt:S.tt,pl:S.pl,st:S.st,aud:S.aud,blk:S.blk,sku:S.sku,skS:S.skS,skM:S.skM,skL:S.skL,cat:S.cat,svP:S.svP,exe:S.exe,cur:S.cur,smp:S.smp,man:S.man};S=Object.assign({},DEF,AUD[S.aud]||AUD.srez,keep);fillInputs();render()});
  $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('cpm').textContent='Скопировано'}catch(e){$('cpm').textContent='Не удалось: выделите текст ниже и скопируйте'}});
