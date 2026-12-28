@@ -31,7 +31,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px;cursor:pointer;text-decoration:none}
 .btn.acc{background:var(--acc);color:var(--acci)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .sm{width:auto;min-height:44px;padding:0 14px;font-size:15px}
-.top{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.top{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}.top.nost{position:static;border-bottom:0;padding-bottom:0}.tabsw{position:sticky;top:0;z-index:500;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 8px}.tabsw .tabs{margin-top:0}details.dm{margin-top:6px}details.dm summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
 .row{display:flex;gap:8px;align-items:center}.sp{flex:1}
 .bar{height:10px;background:var(--sea);border-radius:6px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -113,8 +113,7 @@ const TX={
  pot:['Потенциал точки','Outlet potential','Potențialul punctului'],area:['Торговая площадь, м² (зал для покупателей, без склада)','Sales floor, m² (customer area, no storage)','Suprafața comercială, m² (sala pentru clienți, fără depozit)'],seats:['Посадочных мест (считайте стулья в зале, террасу отдельно в комментарии)','Seats (count chairs inside; terrace separately in the comment)','Locuri (numărați scaunele din sală; terasa separat în comentariu)'],sizeBase:['Размер по базе','Size in base','Mărimea în bază'],cash:['Касс','Checkouts','Case'],place:['Место','Location','Amplasare'],
  steps:['Нет рулетки? Посчитайте шагами','No tape? Count your steps','Fără ruletă? Numărați pașii'],stL:['Длина, шагов','Length, steps','Lungime, pași'],stW:['Ширина, шагов','Width, steps','Lățime, pași'],stHint:['Пройдите вдоль двух стен зала обычным шагом. 1 шаг ≈ 0,75 м, площадь посчитается сама.','Walk along two walls at a normal pace. 1 step ≈ 0.75 m; the area is calculated for you.','Mergeți de-a lungul a doi pereți cu pas normal. 1 pas ≈ 0,75 m; suprafața se calculează singură.'],sizeIs:['размер','size','mărime'],sqm:['м²','m²','m²'],seatN:['мест','seats','locuri'],e_area:['Выберите торговую площадь','Pick the sales floor area','Alegeți suprafața comercială'],e_seats:['Выберите число посадочных мест','Pick the number of seats','Alegeți numărul de locuri'],e_big:['Проверьте число: похоже на опечатку','Check the number: looks like a typo','Verificați numărul: pare o greșeală'],
  p1:['Жилой квартал','Residential','Cartier locativ'],p2:['Центр / рынок','Centre / market','Centru / piață'],p3:['Трасса / окраина','Road / outskirts','Traseu / periferie'],
- alc:['Продаёт алкоголь?','Sells alcohol?','Vinde alcool?'],tob:['Продаёт табак или никотин?','Sells tobacco or nicotine?','Vinde tutun sau nicotină?'],tobK:['Видели в продаже табак или никотин?','Did you see tobacco or nicotine on sale?','Ați văzut tutun sau nicotină la vânzare?'],
- tobLaw:['В киосках и ларьках продажа табака запрещена (закон 278/2007, ст. 24). Просто отметьте, что видели.','Tobacco sales are banned in kiosks and stalls (Law 278/2007, art. 24). Just record what you saw.','Vânzarea tutunului în chioșcuri și gherete e interzisă (Legea 278/2007, art. 24). Doar notați ce ați văzut.'],
+ alc:['Продаёт алкоголь?','Sells alcohol?','Vinde alcool?'],tob:['Продаёт табак или никотин?','Sells tobacco or nicotine?','Vinde tutun sau nicotină?'], demoSet:['Настройки демо: где я, продукт клиента','Demo settings: where I am, client product','Setări demo: unde sunt, produsul clientului'],prodSel:['Продукт клиента','Client product','Produsul clientului'],pr_both:['алкоголь и табак','alcohol and tobacco','alcool și tutun'],pr_alc:['алкоголь','alcohol','alcool'],pr_tob:['табак','tobacco','tutun'],pr_oth:['другой (без вопросов про алкоголь и табак)','other (no alcohol / tobacco questions)','altul (fără întrebări despre alcool și tutun)'],
  alcWhat:['Что из алкоголя есть (можно несколько)','Which alcohol is on sale (several allowed)','Ce alcool se vinde (mai multe)'],tobWhat:['Что из табака и никотина есть','Which tobacco / nicotine is on sale','Ce tutun / nicotină se vinde'],
  a_beer:['Пиво','Beer','Bere'],a_wine:['Вино','Wine','Vin'],a_str:['Крепкий','Spirits','Tării'],a_low:['Слабоалкогольные','Low-alcohol','Slab alcoolizate'],
  t_cig:['Сигареты','Cigarettes','Țigări'],t_heat:['Стики для нагрева','Heated sticks','Rezerve încălzire'],t_vape:['Вейпы, жидкости','Vapes, liquids','Vape, lichide'],t_pouch:['Никотиновые подушечки','Nicotine pouches','Pliculețe cu nicotină'],isClient:['Клиент вашей компании?','Your company’s client?','Client al companiei dvs.?'],
@@ -151,8 +150,11 @@ const SC={
  whs:{u:'a',r:[[0,100],[100,300],[300,1000],[1000,null]],lim:100,limL:300,ca:[['1',0],['2',1],['3+',2]]},
  hor:{u:'s',r:[[0,10],[10,20],[20,40],[40,60],[60,100],[100,null]],lim:20,limL:60,ca:[['1',0],['2',1],['3+',2]]},
  rest:{u:'s',r:[[0,20],[20,40],[40,60],[60,100],[100,150],[150,null]],lim:40,limL:100,ca:[['1',0],['2',1],['3+',2]]}};
-// Алкоголь и табак по формату: 0 не спрашиваем, 1 спрашиваем, 2 табак в киоске запрещён законом: спрашиваем «видели ли»
-const AT={pharm:{a:0,t:0},chem:{a:0,t:1},kiosk:{a:1,t:2}};const atOf=f=>AT[f]||{a:1,t:1};
+// Алкоголь и табак: два отдельных блока, включаются только если продукт клиента алкоголь или табак (S.prod).
+// Где продажа запрещена законом, вопрос не показываем: алкоголь в киосках и точках с торговой площадью < 20 м² (закон 1100/2000, ст. 30 b),
+// табак в киосках и ларьках (закон 278/2007, ст. 24). В аптеке не спрашиваем ни то, ни другое.
+const AT={pharm:{a:0,t:0},chem:{a:0,t:1},kiosk:{a:0,t:0}};
+const atOf=(f,small)=>{const r={...(AT[f]||{a:1,t:1})},pr=S.prod||'both';if(pr!=='both'&&pr!=='alc')r.a=0;if(pr!=='both'&&pr!=='tob')r.t=0;if(small)r.a=0;return r};
 const scOf=f=>SC[f]||(['bar','cafe','fast'].includes(f)?SC.hor:SC.shop);
 const FMTS=['shop','super','alco','meat','kiosk','bar','cafe','rest','fast','fuel','pharm','chem','whs'];
 const OTH=['cl','sv','of','em','ho'];
@@ -236,13 +238,13 @@ let map=null;
 function vList(){
  window.scrollTo(0,0);if(map){map.remove();map=null}
  const all=pts(),n=all.length,d=all.filter(p=>S.done[p.id]).length,nw=S.extra.length;
- app.innerHTML=`<div class="top"><div class="row"><div class="sp"><h2>${t('agent')} · ${esc(S.agent.code)}</h2><div class="m">${t('checked')} ${d} ${t('of')} ${n} · ${t('newc')} ${nw}</div></div>${langBar()}</div>
+ app.innerHTML=`<div class="top nost"><div class="row"><div class="sp"><h2>${t('agent')} · ${esc(S.agent.code)}</h2><div class="m">${t('checked')} ${d} ${t('of')} ${n} · ${t('newc')} ${nw}</div></div>${langBar()}</div>
  <div class="bar"><i style="width:${n?Math.round(d/n*100):0}%"></i></div>
  <div class="route"><select id="rn" aria-label="${t('near')}">${[5,10].map(x=>`<option value="${x}" ${S.rn===x?'selected':''}>${x} ${t('near')}</option>`).join('')}</select><a class="btn sm acc sp" id="rt" target="_blank" rel="noopener">${t('gm')}</a></div>
  <div class="m" id="rinfo" style="margin-top:4px"></div>
- <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost sm" id="loc" style="width:auto;padding:0 12px">${t('updLoc')}</button><select id="dat" aria-label="${t('demoAt')}" style="flex:1;min-height:40px">${[['',t('byGps')]].concat(Object.keys(LOCS).map(k=>[k,k+' (demo)'])).map(([v,x])=>`<option value="${esc(v)}" ${S.demoAt===v?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
- <input id="q" type="search" placeholder="${t('search')}" value="${esc(S.q)}" style="margin-top:8px">
- <div class="tabs" role="group">${[['todo','t_todo'],['map','t_map'],['done','t_done'],['all','t_all']].map(([k,x])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${t(x)}</button>`).join('')}</div></div>
+ <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost sm" id="loc" style="width:auto;padding:0 12px">${t('updLoc')}</button></div><details class="dm"><summary>${t('demoSet')}</summary><select id="dat" aria-label="${t('demoAt')}" style="width:100%;min-height:40px">${[['',t('byGps')]].concat(Object.keys(LOCS).map(k=>[k,k+' (demo)'])).map(([v,x])=>`<option value="${esc(v)}" ${S.demoAt===v?'selected':''}>${esc(x)}</option>`).join('')}</select><select id="dprod" aria-label="${t('prodSel')}" style="width:100%;min-height:40px;margin-top:6px">${['both','alc','tob','oth'].map(k=>`<option value="${k}" ${(S.prod||'both')===k?'selected':''}>${t('prodSel')}: ${t('pr_'+k)} (demo)</option>`).join('')}</select></details>
+ <input id="q" type="search" placeholder="${t('search')}" value="${esc(S.q)}" style="margin-top:8px"></div>
+ <div class="tabsw"><div class="tabs" role="group">${[['todo','t_todo'],['map','t_map'],['done','t_done'],['all','t_all']].map(([k,x])=>`<button data-t="${k}" aria-pressed="${S.tab===k}">${t(x)}</button>`).join('')}</div></div>
  <div id="list"></div>
  <p style="margin-top:18px"><button class="btn ghost sm" id="reset">${t('reset')}</button> <button class="btn ghost sm" id="out" style="display:inline-flex">${t('out')}</button></p>
  <div class="foot"><div class="in"><button class="btn acc" id="add">${t('add')}</button></div></div>`;
@@ -254,7 +256,7 @@ function vList(){
  $('#q').oninput=e=>{S.q=e.target.value;draw()};
  for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{S.tab=b.dataset.t;for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-pressed',x===b);draw()};
  $('#loc').onclick=()=>gps(()=>{if($('#list'))draw()});
- $('#dat').onchange=e=>{S.demoAt=e.target.value;gps(()=>{if($('#list'))draw()})};
+ $('#dprod').onchange=e=>{S.prod=e.target.value};$('#dat').onchange=e=>{S.demoAt=e.target.value;gps(()=>{if($('#list'))draw()})};
  if(!S.here)gps(()=>{if($('#list'))draw()});
  // Пока приложение открыто, браузер сообщает новые координаты: пересчитываем село и список без перезагрузки
  if(!S.watch&&navigator.geolocation){try{S.watch=navigator.geolocation.watchPosition(q=>{if(S.demoAt)return;const h={lat:q.coords.latitude,lon:q.coords.longitude,acc:Math.round(q.coords.accuracy)};
@@ -307,7 +309,8 @@ function vVisit(p){
  const yn=k=>ch(k,[['y',t('yes')],['n',t('no')],['u',t('dk')]],'yn');
  let SCN=scOf(p&&p.fmt||'');
  const chm=(k,items)=>ch(k,items).replace('class="chips ','data-multi="1" class="chips ');
- const atHTML=f=>{const r=atOf(f);return (r.a?`<label>${t('alc')}</label>${yn('alc')}<div id="alcB" class="hide"><div class="m" style="margin-top:8px">${t('alcWhat')}</div>${chm('alcK',['beer','wine','str','low'].map(x=>[x,t('a_'+x)]))}</div>`:'')+(r.t?`<label>${t(r.t===2?'tobK':'tob')}</label>${r.t===2?`<div class="hint" style="margin-bottom:6px">${t('tobLaw')}</div>`:''}${yn('tob')}<div id="tobB" class="hide"><div class="m" style="margin-top:8px">${t('tobWhat')}</div>${chm('tobK',['cig','heat','vape','pouch'].map(x=>[x,t('t_'+x)]))}</div>`:'')};
+ const small=()=>SCN.u==='a'&&(p&&p.sizeM?p.sizeM<20:!!(V.arr&&V.arr[1]!=null&&V.arr[1]<=20));
+ const atHTML=r=>{return (r.a?`<label>${t('alc')}</label>${yn('alc')}<div id="alcB" class="hide"><div class="m" style="margin-top:8px">${t('alcWhat')}</div>${chm('alcK',['beer','wine','str','low'].map(x=>[x,t('a_'+x)]))}</div>`:'')+(r.t?`<label>${t('tob')}</label>${yn('tob')}<div id="tobB" class="hide"><div class="m" style="margin-top:8px">${t('tobWhat')}</div>${chm('tobK',['cig','heat','vape','pouch'].map(x=>[x,t('t_'+x)]))}</div>`:'')};
  const potHTML=f=>{const sc=scOf(f),St=sc.u==='s';return (p&&p.size?`<div class="m">${t('sizeBase')}: <b>${esc(p.sizeM?p.sizeM+' '+t(St?'seatN':'sqm')+' · ':'')}${esc(p.size)}</b></div>`:`<div class="card" style="margin-top:6px"><div class="m">${t(St?'seats':'area')} <span id="armS"></span></div>${ch('arr',sc.r.map((r,i)=>[i,r[1]==null?r[0]+'+':r[0]+'–'+r[1]]),'grid3')}${St?'':`<details style="margin-top:6px"><summary class="m" style="cursor:pointer">${t('steps')}</summary><div class="row" style="gap:8px;margin-top:6px"><input id="stL" type="number" inputmode="numeric" min="1" placeholder="${t('stL')}" aria-label="${t('stL')}"><span>×</span><input id="stW" type="number" inputmode="numeric" min="1" placeholder="${t('stW')}" aria-label="${t('stW')}"></div><div class="hint">${t('stHint')} <span id="stR"></span></div></details>`}</div>`)+`<div class="hint" id="scf">${t('scFor')} «${esc(fmtName(f||'shop'))}»</div><div class="m" style="margin-top:8px">${t('cash')}</div>${ch('ca',sc.ca.map(([x],i)=>[i,x]),sc.ca.length===3?'yn':'')}`};
  const entFields=(pre,ent)=>`<label for="${pre}i">${t('idno')}</label><div class="row" style="gap:8px"><input id="${pre}i" inputmode="numeric" maxlength="16" placeholder="${t('d13')}" style="flex:1"><button type="button" class="btn ghost sm" id="${pre}f" data-fill="${pre}" style="width:auto">${t('fill')}</button></div><div class="hint" id="${pre}w">${t('where')} ${t('regDemo')}</div><label for="${pre}e">${t('ent')}</label><input id="${pre}e" value="${esc(ent||'')}"><label class="ck"><input type="checkbox" id="${pre}u"> ${t('unknown')}</label>`;
 // Код: предупреждение, если не 13 цифр (не блокирует), и подстановка названия из госреестра
@@ -350,7 +353,7 @@ function bindEnt(pre){const i=$('#'+pre+'i');if(!i)return;const w=$('#'+pre+'w')
   ${need?`<div class="card"><h3>${t('chk')}</h3><div class="hint">${p.ent?t('chkCat'):t('chkNoEnt')}</div><label>${t('catOk')} «${esc(ty.n)}»</label>${ch('cat',[['y',t('yes')],['n',t('no')]])}${entFields('l',p.ent)}</div>`:''}
   <label for="fm">${t('fmt')} <span class="m">(${p&&p.conf==='Подтверждено'?t('fmtConf'):t('fmtGuess')})</span></label><select id="fm"><option value="">${t('pick')}</option>${FMTS.map(f=>`<option value="${f}" ${p&&p.fmt===f?'selected':''}>${esc(fmtName(f))}</option>`).join('')}</select>
   <label>${t('pot')} <b id="cls" class="hide">—</b></label><div id="potw">${potHTML(p&&p.fmt||'')}</div><div class="m" style="margin-top:8px">${t('place')}</div>${ch('pl',[[1,t('p1')],[2,t('p2')],[0,t('p3')]],'yn')}
-  <div id="atw">${atHTML(p&&p.fmt||'')}</div><label>${t('isClient')}</label>${yn('cli')}</div>
+  <div id="atw">${atHTML(atOf(p&&p.fmt||'',small()))}</div><label>${t('isClient')}</label>${yn('cli')}</div>
  <label for="cm">${t('comment')}</label><textarea id="cm" placeholder="${t('cmHint')}"></textarea>
  <p class="note hide" id="err"></p>
  <div class="foot"><div class="in"><button class="btn acc" id="save">${t('save')}</button></div></div>`;
@@ -365,12 +368,15 @@ function bindEnt(pre){const i=$('#'+pre+'i');if(!i)return;const w=$('#'+pre+'w')
   if(k==='st'){$('#more').classList.toggle('hide',V.st!=='work');$('#other').classList.toggle('hide',V.st!=='moved')}
   if(k==='arr')setR(+b.dataset.v);if(['ca','pl'].includes(k))recls()
   if(k==='cat'&&V.cat==='n')$('#fm').focus()}};
- bindChips(document);if($('#atw'))$('#atw').dataset.r=JSON.stringify(atOf(p&&p.fmt||''));
+ bindChips(document);if($('#atw'))$('#atw').dataset.r=JSON.stringify(atOf(p&&p.fmt||'',small()));
  const recls=()=>{if(V.ar!=null&&V.ca!=null&&V.pl!=null){const s=+V.ar + SCN.ca[+V.ca][1] + +V.pl;$('#cls').textContent=s>=5?'A':s>=3?'B':'C'}};
- const setR=i=>{const r=SCN.r[i];V.arr=r;V.ar=r[1]!=null&&r[1]<=SCN.lim?0:r[1]!=null&&r[1]<=SCN.limL?1:2;for(const b of document.querySelectorAll('[data-k=arr] button'))b.setAttribute('aria-pressed',b.dataset.v==i);recls()};
+ const atRef=()=>{const w=$('#atw');if(!w)return;const r=atOf($('#fm')&&$('#fm').value||(p&&p.fmt)||'',small()),k=JSON.stringify(r);if(k===w.dataset.r)return;w.dataset.r=k;w.innerHTML=atHTML(r);if(!r.a){V.alc=null;V.alcK=[]}if(!r.t){V.tob=null;V.tobK=[]}bindChips(w);
+  for(const k of ['alc','tob','alcK','tobK']){const g=w.querySelector(`[data-k=${k}]`);if(!g||V[k]==null)continue;const on=[].concat(V[k]).map(String);for(const x of g.children)x.setAttribute('aria-pressed',on.includes(x.dataset.v))}
+  if($('#alcB'))$('#alcB').classList.toggle('hide',V.alc!=='y');if($('#tobB'))$('#tobB').classList.toggle('hide',V.tob!=='y')};
+ const setR=i=>{const r=SCN.r[i];V.arr=r;V.ar=r[1]!=null&&r[1]<=SCN.lim?0:r[1]!=null&&r[1]<=SCN.limL?1:2;for(const b of document.querySelectorAll('[data-k=arr] button'))b.setAttribute('aria-pressed',b.dataset.v==i);recls();atRef()};
  const bindSteps=()=>{if($('#stL')){const st=()=>{const L=+$('#stL').value,W=+$('#stW').value;if(!(L&&W))return;const a=Math.round(L*.75*W*.75);$('#stR').innerHTML=`≈ <b>${a} ${t('sqm')}</b>`;setR(SCN.r.findIndex(r=>a>=r[0]&&(r[1]==null||a<r[1])))};$('#stL').oninput=st;$('#stW').oninput=st}};bindSteps();
  // Сменили формат: шкала площади/мест и касс перестраивается под него, прежний выбор сбрасывается
- $('#fm').addEventListener('change',()=>{const f=$('#fm').value||(p&&p.fmt)||'';if(JSON.stringify(atOf(f))!==$('#atw').dataset.r){$('#atw').dataset.r=JSON.stringify(atOf(f));$('#atw').innerHTML=atHTML(f);V.alc=null;V.tob=null;V.alcK=[];V.tobK=[];bindChips($('#atw'))}if(scOf(f)===SCN){$('#scf').textContent=t('scFor')+' «'+fmtName(f||'shop')+'»';return}SCN=scOf(f);V.arr=null;V.ar=null;V.ca=null;$('#cls').textContent='—';$('#potw').innerHTML=potHTML(f);bindChips($('#potw'));bindSteps()});
+ $('#fm').addEventListener('change',()=>{const f=$('#fm').value||(p&&p.fmt)||'';if(scOf(f)===SCN){atRef();$('#scf').textContent=t('scFor')+' «'+fmtName(f||'shop')+'»';return}SCN=scOf(f);V.arr=null;V.ar=null;V.ca=null;$('#cls').textContent='—';$('#potw').innerHTML=potHTML(f);bindChips($('#potw'));bindSteps();atRef()});
  if($('#intc'))$('#intc').onchange=()=>$('#tcw').classList.toggle('hide',!$('#intc').checked);
  if($('#ob'))$('#ob').onchange=()=>$('#obOur').classList.toggle('hide',!$('#ob').value.startsWith('f:'));
  for(const inp of document.querySelectorAll('[data-ph]'))inp.onchange=()=>{const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f);V.photos[inp.dataset.ph]=1;inp.parentElement.style.backgroundImage=`url("${u}")`;inp.parentElement.classList.add('has')};
