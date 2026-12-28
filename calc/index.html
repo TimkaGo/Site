@@ -20,6 +20,8 @@ header h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-
 header p{margin:0;max-width:70ch;color:#cfe3d8}
 main{max-width:1280px;margin:0 auto;padding:20px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:22px;align-items:start}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}#res{position:static!important}}
+#mbar{display:none}
+@media(max-width:940px){#mbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:40;gap:10px;align-items:baseline;justify-content:space-between;padding:8px 14px;background:#0b4a3f;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25)}#mbar b{color:#c8f560;font-size:18px;white-space:nowrap}#mbar span{opacity:.9;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body{padding-top:44px}}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
 h2{font-size:20px;margin:0 0 12px;line-height:1.2}
 h3{font-size:15px;margin:16px 0 8px;color:var(--mut);font-weight:600}
@@ -154,7 +156,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <p class="note" id="skuNote"></p>
 </details>
 <div id="blk"></div>
-<p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p>
+<details class="g" id="bnBox"><summary>Почему часть блоков недоступна</summary><p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p></details>
 <div class="tl s" style="margin-top:8px"><span>Время в точке</span><b id="amv"></b></div>
 <div class="tl int"><span>Обработка в офисе на точку</span><b id="prv"></b></div>
 <h3 class="int">Проект</h3>
@@ -226,10 +228,11 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 
 </section>
 
-<section>
-<h2>По районам</h2>
+<section class="int">
+<details class="g" id="tblBox"><summary><h2 style="margin:0">По районам</h2><span id="tblSum"></span></summary>
 <div class="scroll"><table id="tbl"></table></div>
 
+</details>
 </section>
 </div>
 
@@ -254,6 +257,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 </section>
 </div>
 </main>
+<div id="mbar" aria-live="polite"><b id="mbT"></b><span id="mbS"></span></div>
 <div id="rp" class="rp hide" role="dialog" aria-modal="true" aria-label="Пример отчёта"><div class="rpc"><div class="rph"><h2>Пример отчёта</h2><button class="btn ghost" id="rpx" aria-label="Закрыть">✕</button></div><div class="row" id="rpt"></div><div id="rpb"></div></div></div>
 <script>
 {
@@ -447,6 +451,8 @@ function render(){
   :S.cov==='clp'?`База клиента ${fm(Math.min(S.clN,full))} + ${S.potP}% из ${fm(Math.max(0,full-S.clN))} точек рынка вне его базы ${S.smp<100?', выборка '+S.smp+'%':''} = ${fm(R.P)} точек (весь рынок по фильтрам: ${fm(full)}).`
   :S.man?`Ручной объём: ${fm(R.P)} точек (дни и км пересчитаны пропорционально базе).`:`В базе по фильтрам: ${fm(Math.round(R.P/(S.smp/100)))} точек, в аудит идёт ${fm(R.P)} (${S.smp}%).`;
  $('pinfo').textContent=pinfo+(S.cov!=='all'&&S.clN>full?` Внимание: база клиента (${fm(S.clN)}) больше, чем точек рынка в выбранных районах и форматах (${fm(full)}). Укажите базу клиента только в этих районах; пока взято ${fm(full)}.`:'');
+ {const fd=S.exe==='own'?Math.ceil(R.AD/Math.max(1,R.aud)):Math.ceil(R.agDays);$('mbT').textContent=money(CL?R.price:R.total);$('mbS').textContent=`${fm(R.P)} точек · ${fm(amin(),0)} мин · ${fm(fd)} дн.`;
+  $('tblSum').textContent=`${fm(R.rows?R.rows.filter(r=>r.P>0).length:0)} районов · ${fm(R.P)} точек · ${fm(R.AD,1)} человеко-дней`}
  if(CL){renderClient(R);save();return}
  $('tLbl').textContent='Цена для клиента'+(+S.vat?' с НДС':', без НДС');
  $('tot').textContent=money(R.total);
