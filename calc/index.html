@@ -108,7 +108,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <h2>Территория и точки</h2>
 <h3>Регион</h3>
 <div class="row" id="reg"></div>
-<div class="dist" id="dist"></div>
+<details class="g" id="distBox"><summary>Районы<span id="distSum"></span></summary><div class="dist" id="dist"></div></details>
 <h3>Тип населённого пункта</h3>
 <div class="row" id="typ"></div>
 <h3>Какие точки брать</h3>
@@ -131,7 +131,8 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <p class="note" style="margin:0 0 10px">Шаблон включает блоки, как в приложении аудита. Включите или выключите блоки: время в точке и обработка в офисе пересчитаются.</p>
 <div class="row" id="aud"></div>
 <p class="note" id="adesc"></p>
-<div class="grid" style="margin-top:12px">
+<details class="g" id="parBox" style="margin-top:8px"><summary>Параметры точки<span id="parSum"></span></summary>
+<div class="grid" style="margin-top:4px">
 <label class="f" id="fSku">SKU в портфеле клиента (что проверяем)<input type="number" id="sku" min="1"></label>
 <label class="f" id="fSkS">Из них стоит в малой точке (село, киоск, HoReCa, АЗС)<input type="number" id="skS" min="0"></label>
 <label class="f" id="fSkM">…в средней (магазин у дома в городе, специализированный)<input type="number" id="skM" min="0"></label>
@@ -141,6 +142,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <label class="f" id="fBuy">Покупка на визит, лей (по чекам, без наценки)<input type="number" id="buy" min="0"></label>
 </div>
 <p class="note" id="skuNote"></p>
+</details>
 <div id="blk"></div>
 <p class="note" id="bnote">Правила: тайный покупатель делает только свой штат и только скрытые наблюдения (статус, фасад снаружи, наличие, цены, POS, конкуренты), без вопросов к продавцу как аудитор, фото в зале, юрлица и блоков ТП. Выезд с ТП и дебиторку делает только свой штат. Недоступные блоки затемнены.</p>
 <div class="tl s" style="margin-top:8px"><span>Время в точке</span><b id="amv"></b></div>
@@ -334,6 +336,7 @@ function aggregate(){const fs=new Set(S.fmt),tt=new Set(S.tt),pl=new Set(S.pl),d
 function renderScope(){
  $('reg').innerHTML=Object.keys(REG).map(k=>chip(k,k,S.reg.includes(k))).join('')+chip('_all','Вся страна',S.reg.length===4)+chip('_none','Снять все',false);
  $('dist').innerHTML=D.map((d,di)=>{const n=AGG.byD[di];return `<label><input type="checkbox" data-d="${esc(d.n)}" ${S.dist.includes(d.n)?'checked':''}>${esc(d.n.replace('mun. ',''))}<span class="n">${fm(n)}</span></label>`}).join('');
+ {const sel=D.filter(d=>S.dist.includes(d.n)),n=D.reduce((a,d,di)=>a+(S.dist.includes(d.n)?AGG.byD[di]:0),0);$('distSum').textContent=`выбрано ${sel.length} из ${D.length} · ${fm(n)} точек`+(sel.length&&sel.length<=4?': '+sel.map(d=>d.n.replace('mun. ','')).join(', '):'')}
  $('typ').innerHTML=TYP.map((t,i)=>chip(i,t,S.typ.includes(i))).join('');
  $('prof').innerHTML=Object.entries(PROF).map(([k,p])=>chip(k,p.n,S.profs.includes(k))).join('')+(S.edit?chip('own','Свой набор форматов',true):'');
  $('pdesc').textContent=(S.profs.length>1?'Выбрано направлений: '+S.profs.length+'. Форматы объединены: '+S.fmt.length+'. ':'')+S.profs.map(k=>PROF[k].d).join(' ')+(S.edit?' Набор форматов изменён вручную.':'');
@@ -362,6 +365,7 @@ function renderScope(){
  $('fSv').classList.toggle('hide',!S.blk.includes('survey'));
  $('fAgF').classList.toggle('hide',S.agPay==='p');$('fAgP').classList.toggle('hide',S.agPay!=='p');
  {const on=k=>BL.some(b=>b[4]===k&&S.blk.includes(b[0])),hs=on('sku'),hc=on('cat');['fSku','fSkS','fSkM','fSkL'].forEach(i=>$(i).classList.toggle('hide',!hs));$('fCat').classList.toggle('hide',!hc);
+  {const p=[];if(hs)p.push(`SKU ${S.sku}, в среднем ${fm(skuEff(),1)} на точку`);if(hc)p.push(`полок ${S.cat}`);if(S.blk.includes('survey'))p.push(`мнение продавца ${S.svP}% точек`);if(S.blk.includes('mystery'))p.push(`покупка ${fm(S.buy)} лей`);$('parSum').textContent=p.length?p.join(' · '):'не влияют на расчёт'}
   const n=skuMix();$('skuNote').textContent=(hs?`В среднем ${fm(skuEff(),1)} SKU на точку: малых точек ${fm(n[0])}, средних ${fm(n[1])}, крупных ${fm(n[2])}. `:'')+(!hs&&!hc?'SKU и категории не влияют на расчёт: в выбранных блоках нет проверки по SKU и полкам.':!hs?'SKU не влияют: в выбранных блоках нет проверки наличия и цен по SKU.':!hc?'Категории не влияют: нет фото полки и доли полки.':'')}
  $('amv').textContent=fm(amin(),1)+' мин';$('prv').textContent=fm(aproc(),1)+' мин';
  $('ownBox').classList.toggle('hide',S.exe!=='own');$('agBox').classList.toggle('hide',S.exe!=='ag');
